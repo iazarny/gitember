@@ -26,6 +26,7 @@ public final class SyntaxStyleUtil {
             Map.entry("py", SyntaxConstants.SYNTAX_STYLE_PYTHON),
             Map.entry("rb", SyntaxConstants.SYNTAX_STYLE_RUBY),
             Map.entry("js", SyntaxConstants.SYNTAX_STYLE_JAVASCRIPT),
+            Map.entry("jsp", SyntaxConstants.SYNTAX_STYLE_JSP),
             Map.entry("mjs", SyntaxConstants.SYNTAX_STYLE_JAVASCRIPT),
             Map.entry("ts", SyntaxConstants.SYNTAX_STYLE_TYPESCRIPT),
             Map.entry("tsx", SyntaxConstants.SYNTAX_STYLE_TYPESCRIPT),
@@ -63,7 +64,7 @@ public final class SyntaxStyleUtil {
             Map.entry("cfg", SyntaxConstants.SYNTAX_STYLE_INI),
             Map.entry("toml", SyntaxConstants.SYNTAX_STYLE_NONE),
             Map.entry("dart", SyntaxConstants.SYNTAX_STYLE_DART),
-            Map.entry("swift", SyntaxConstants.SYNTAX_STYLE_NONE),
+            Map.entry("swift", SyntaxConstants.SYNTAX_STYLE_CPLUSPLUS),
             Map.entry("tex", SyntaxConstants.SYNTAX_STYLE_LATEX),
             Map.entry("latex", SyntaxConstants.SYNTAX_STYLE_LATEX),
             Map.entry("dockerfile", SyntaxConstants.SYNTAX_STYLE_DOCKERFILE),
@@ -127,7 +128,7 @@ public final class SyntaxStyleUtil {
         int dot = lower.lastIndexOf('.');
         if (dot >= 0 && dot < lower.length() - 1) {
             String ext = lower.substring(dot + 1);
-            return EXT_TO_STYLE.getOrDefault(ext, SyntaxConstants.SYNTAX_STYLE_NONE);
+            return EXT_TO_STYLE.getOrDefault(ext, SyntaxConstants.SYNTAX_STYLE_MARKDOWN);
         }
 
         return SyntaxConstants.SYNTAX_STYLE_NONE;
