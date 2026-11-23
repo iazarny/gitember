@@ -194,6 +194,14 @@
                         "@type": "Answer",
                         "text": "Gitember is a free Git GUI for Windows, macOS and Linux. It covers daily Git work plus side-by-side diffs, three-way merge, folder comparison, Git LFS, full-text search and pull request review, with no account or paid plan."
                     }
+                },
+                {
+                    "@type": "Question",
+                    "name": "What is DiffMan?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "DiffMan (https://diffman.org/) is a standalone product forked from Gitember. It is specially designed to track differences between text files, documents, image folders and directory trees, without needing a Git repository."
+                    }
                 }
             ]
         }
@@ -215,6 +223,7 @@
                 <li><a class="nav-link scrollto active" href="#hero">Home</a></li>
                 <li><a class="nav-link scrollto" href="#whats-new">What's New</a></li>
                 <li><a class="nav-link scrollto" href="#features">Features</a></li>
+                <li><a class="nav-link scrollto" href="#diffman">DiffMan</a></li>
                 <li><a class="nav-link scrollto" href="#faq">FAQ</a></li>
                 <li><a class="nav-link scrollto" href="#download">Download</a></li>
                 <li><a class="nav-link scrollto" href="doc/docs/ge-intro">Docs</a></li>
@@ -573,6 +582,63 @@
                     <img src="assets/img/3/folder-compare.png" style="width:100%; max-width:600px; height:auto;"
                          alt="Gitember folder comparison tool screenshot">
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======= DiffMan (sister product) ======= -->
+    <section id="diffman" style="padding: 70px 0; background:#fff;" data-aos="fade-up">
+        <div class="container">
+            <div class="section-header text-center mb-5">
+                <h2 class="section-title">Need Only Comparison? Meet DiffMan</h2>
+                <span class="section-divider"></span>
+                <p class="mt-3" style="color:#666; max-width:680px; margin:0 auto;">
+                    <a href="https://diffman.org/" target="_blank" rel="noopener"><strong>DiffMan</strong></a>
+                    is a standalone product forked from Gitember, specially designed to track differences
+                    between text files, documents, image folders and more - no Git repository required.
+                </p>
+            </div>
+            <div class="row g-4">
+                <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="0">
+                    <div class="audience-card">
+                        <div class="ac-icon"><i class="bi bi-file-earmark-text"></i></div>
+                        <h4>Text Files</h4>
+                        <p>Side-by-side and unified diffs with syntax highlighting for source code, configs,
+                            logs and any plain text.</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                    <div class="audience-card">
+                        <div class="ac-icon"><i class="bi bi-file-earmark-richtext"></i></div>
+                        <h4>Documents</h4>
+                        <p>See what changed between two versions of a document - contracts, specs, reports -
+                            without hunting through pages by hand.</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                    <div class="audience-card">
+                        <div class="ac-icon"><i class="bi bi-images"></i></div>
+                        <h4>Image Folders</h4>
+                        <p>Compare folders of photos and graphics to quickly find added, removed or modified
+                            images.</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                    <div class="audience-card">
+                        <div class="ac-icon"><i class="bi bi-folder2-open"></i></div>
+                        <h4>Directory Trees</h4>
+                        <p>Colour-coded folder comparison for backups, build outputs and deployments, with
+                            one-click drill-down into file diffs.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-5">
+                <a href="https://diffman.org/" target="_blank" rel="noopener"
+                   style="display:inline-block; padding:10px 32px; border-radius:50px; background:#4154f1; color:#fff; font-weight:600;">
+                    <i class="bi bi-box-arrow-up-right"></i>&nbsp; Visit diffman.org
+                </a>
+                <p class="mt-3" style="color:#999; font-size:0.9rem;">The diff engine you know from Gitember,
+                    focused purely on comparison.</p>
             </div>
         </div>
     </section>
@@ -1098,6 +1164,22 @@
                         </li>
 
                         <li>
+                            <a data-bs-toggle="collapse" class="collapsed question" data-bs-target="#faq-diffman">
+                                Is there a comparison tool without Git?
+                                <i class="bi bi-chevron-down icon-show"></i>
+                                <i class="bi bi-chevron-up icon-close"></i>
+                            </a>
+                            <div id="faq-diffman" class="collapse" data-bs-parent=".faq-list">
+                                <p>
+                                    Yes - <a href="https://diffman.org/" target="_blank" rel="noopener">DiffMan</a>.
+                                    It is a product forked from Gitember and specially designed to track differences
+                                    between text files, documents, image folders and directory trees. Use it when you
+                                    only need to compare things and no Git repository is involved.
+                                </p>
+                            </div>
+                        </li>
+
+                        <li>
                             <a data-bs-toggle="collapse" class="collapsed question" data-bs-target="#faq-source">
                                 Where is the Gitember source code?
                                 <i class="bi bi-chevron-down icon-show"></i>
@@ -1231,6 +1313,8 @@
                     <a href="#features" class="scrollto">Features</a>
                     &nbsp;·&nbsp;
                     <a href="#faq" class="scrollto">FAQ</a>
+                    &nbsp;·&nbsp;
+                    <a href="https://diffman.org/" target="_blank" rel="noopener">DiffMan</a>
                     &nbsp;·&nbsp;
                     <a href="#download" class="scrollto">Download</a>
                     &nbsp;·&nbsp;
