@@ -181,8 +181,12 @@ public enum SemanticFormat {
             Node node = children.item(i);
             if (node.getNodeType() == Node.TEXT_NODE) {
                 // If text is only whitespace/newlines, remove it
-                if (node.getNodeValue().trim().isEmpty()) {
+                String trimmed = node.getNodeValue().trim();
+                if (trimmed.isEmpty()) {
                     element.removeChild(node);
+                } else {
+                    // Surrounding whitespace in text content is not semantic
+                    node.setNodeValue(trimmed);
                 }
             } else if (node.getNodeType() == Node.ELEMENT_NODE) {
                 removeWhitespaceNodes((Element) node);

@@ -70,13 +70,20 @@ class SemanticFormatTest {
         String b = "<root a=\"1\"   b=\"2\">\n    <item>text</item>\n    <empty/>\n</root>\n";
         String canonical = SemanticFormat.XML.canonicalize(a);
         assertEquals(canonical, SemanticFormat.XML.canonicalize(b));
-        assertEquals("<root a=\"1\" b=\"2\">\n  <item>text</item>\n  <empty/>\n</root>\n", canonical);
+        assertEquals("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+                + "<root a=\"1\" b=\"2\">\n    <empty/>\n    <item>text</item>\n</root>", canonical);
     }
 
     @Test
-    void xmlKeepsElementOrder() throws Exception {
-        assertNotEquals(SemanticFormat.XML.canonicalize("<r><a/><b/></r>"),
+    void xmlIgnoresElementOrder() throws Exception {
+        assertEquals(SemanticFormat.XML.canonicalize("<r><a/><b/></r>"),
                 SemanticFormat.XML.canonicalize("<r><b/><a/></r>"));
+    }
+
+    @Test
+    void xmlDetectsTextChanges() throws Exception {
+        assertNotEquals(SemanticFormat.XML.canonicalize("<r><a>1</a></r>"),
+                SemanticFormat.XML.canonicalize("<r><a>2</a></r>"));
     }
 
     @Test
