@@ -225,7 +225,7 @@
                 <li><a class="nav-link scrollto" href="#features">Features</a></li>
                 <li><a class="nav-link scrollto" href="#diffman">DiffMan</a></li>
                 <li><a class="nav-link scrollto" href="#faq">FAQ</a></li>
-                <li><a class="nav-link scrollto" href="#download">Download</a></li>
+                <li><a class="nav-link" href="download.html">Download</a></li>
                 <li><a class="nav-link scrollto" href="doc/docs/ge-intro">Docs</a></li>
                 <li><a class="nav-link" href="zh/index.html" hreflang="zh-Hans" lang="zh-CN">中文</a></li>
             </ul>
@@ -238,14 +238,25 @@
 <section id="hero" style="position:relative;">
 
     <a href="#ai-banner" class="scrollto" style="position:absolute; top:32px; right:16px; z-index:10;">
-        <img src="assets/img/3/aiseal.png" alt="AI Features"
+
+        <img id="aiseal" src="assets/img/3/aiseal.png" alt="AI Features"
              style="position:absolute; top:32px; right:16px; width:80px; height:auto; z-index:10;">
+
+        <script>
+            const date = new Date();
+            const month = date.getMonth();  // getMonth() returns 0-11
+
+            if (month === 10 || month === 0 ) {  // December or Jan
+                document.getElementById("aiseal").src = "assets/img/3/ny.png";
+             }
+        </script>
+
     </a>
 
     <div class="hero-text" data-aos="zoom-out">
         <h2>The Git GUI Client that works <em>your</em> way</h2>
         <p>Gitember brings the full power of Git to a clean, intuitive interface</p>
-        <a href="#download" class="btn-get-started scrollto">Download Free V 3.6 Nov 2026</a>
+        <a href="download.html" class="btn-get-started">Download Free V 3.6 Nov 2026</a>
         <p style="opacity:0.7; font-size:0.9rem;">Free &amp; Open Source &nbsp;·&nbsp; Windows · MacOS · Linux &nbsp;&nbsp;</p>
         <p style="opacity:0.7; font-size:0.9rem;">No account or registration required</p>
     </div>
@@ -429,7 +440,7 @@
                             <div class="feature-icon-lg"><i class="bi bi-stars"></i></div>
                             <h2 class="mb-0">AI features</h2>
                         </div>
-                        <p>Gitember’s experimental AI features use a locally running AI model to enhance security
+                        <p>Gitember’s AI features use a locally running AI model to enhance security
                             and code review without sending your source code or data to the cloud.
                             AI can detect potential secrets before commits and generate plain-English summaries
                             of differences between branches.</p>
@@ -1060,7 +1071,7 @@
                                     three-way merge, Git LFS, workspaces for several repositories, Lucene full-text
                                     search and in-app pull request review. If you searched for a GitHub Desktop
                                     alternative, start with the
-                                    <a href="#download">free download</a> or the
+                                    <a href="download.html">free download</a> or the
                                     <a href="git-gui-comparison.html">Git GUI comparison</a>.
                                 </p>
                             </div>
@@ -1208,89 +1219,9 @@
             <h2>Stop Struggling with the Command Line</h2>
             <p>Download Gitember 3 for free - a complete Git client with GitHub, GitLab, Bitbucket &amp; Gitea
                 integrations,<br>powerful diff tools, and a lightweight Swing UI that just works.</p>
+            <a href="download.html" class="btn-cta-white">Go to Downloads</a>
         </div>
     </div>
-
-    <!-- ======= Download Section ======= -->
-    <section id="download">
-        <div class="container" data-aos="fade-up">
-            <div class="row">
-                <div class="container-fluid" data-aos="fade-up" style="margin-top: 50px; margin-bottom: 30px;">
-                    <div class="section-header">
-                        <h2 class="section-title">Download Gitember</h2>
-                        <span class="section-divider"></span>
-                        <div>
-                            <div class="row g-0">
-                                <div class="col-lg-2 col-md-2">
-                                </div>
-                                <div class="col-lg-8 col-md-8">
-                                    <ul style="list-style-type: none;">
-                                        <li>
-                                            <a href="https://gitember.org/Gitember-3.6.0.msi"><span
-                                                    style="font-size: 24px;"><i class="bi bi-windows"></i> Windows MSI x86-64</span></a>
-                                        </li>
-                                        <li>
-                                            <a href="https://gitember.org/Gitember-3.6.0.zip"><span
-                                                    style="font-size: 24px;"><i class="bi bi-windows"></i> Windows ZIP x86-64</span></a>
-                                        </li>
-                                        <li>
-                                            <a href="https://apps.microsoft.com/detail/9NXNMLLGBGD4"><span
-                                                    style="font-size: 24px;"><i class="bi bi-windows"></i> Windows store </span></a>
-                                            <span style="display:inline-block; background:#28a745; color:#fff; font-size:0.7rem; font-weight:600; padding:2px 7px; border-radius:4px; vertical-align:middle; margin-left:4px;">better</span>
-                                        </li>
-                                        <li>
-                                            <a href="https://gitember.org/Gitember-3.6.0.dmg"><span
-                                                    style="font-size: 24px;"><i class="bi bi-apple"></i> Apple DMG arm64 (M1/Silicon)</span></a>
-                                            <span style="display:inline-block; background:#6c757d; color:#fff; font-size:0.7rem; font-weight:600; padding:2px 7px; border-radius:4px; vertical-align:middle; margin-left:4px;">signed</span>
-                                            <span style="display:inline-block; background:#0d6efd; color:#fff; font-size:0.7rem; font-weight:600; padding:2px 7px; border-radius:4px; vertical-align:middle; margin-left:2px;">notarized</span>
-                                        </li>
-                                        <li>
-                                            <a href="https://gitember.org/Gitember-3.6.0-amd64.deb"><span
-                                                    style="font-size: 24px;"><i class="bi bi-postcard-fill"></i> Linux DEB x86-64</span></a>
-                                        </li>
-                                        <li>
-                                            <a href="https://gitember.org/Gitember-3.6.0-arm64.deb"><span
-                                                    style="font-size: 24px;"><i class="bi bi-postcard-fill"></i> Linux DEB arm64</span></a>
-                                        </li>
-                                        <li>
-                                            <a href="https://gitember.org/Gitember-3.6.0.jar">
-                                <span style="font-size: 24px;">
-                                    ♨ Fat jar
-                                </span>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="https://github.com/iazarny/gitember"><span
-                                                    style="font-size: 24px;"><i
-                                                    class="bi bi-github"></i> Source code </span></a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                        <span class="section-divider"></span>
-                        <p class="mt-3" style="color:#aaa; text-align:center;">Free and open source. No account or
-                            registration required. Works offline.</p>
-                        <p class="mt-3" style="text-align:center;"><a href="git-gui-comparison.html">Manual comparison
-                            of Gitember with other Git gui tool</a></p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="row justify-content-center" style="margin-bottom: 60px;">
-                <div class="col-lg-6 col-md-8 text-center">
-                    <div style="background: rgba(255,255,255,0.06); border-radius: 8px; padding: 20px; margin-top: 10px;">
-                        <p style="color:#aaa; font-size:0.85rem; margin:0;">
-                            <i class="bi bi-info-circle"></i>&nbsp;
-                            Version 3.6 · Nov 2026<br>
-                            Questions? Mail <a href="mailto:iazarny@yahoo.com" style="color:#aaa;">Igor Azarny</a>
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </section>
 
 </main>
 
@@ -1316,7 +1247,7 @@
                     &nbsp;·&nbsp;
                     <a href="https://diffman.org/" target="_blank" rel="noopener">DiffMan</a>
                     &nbsp;·&nbsp;
-                    <a href="#download" class="scrollto">Download</a>
+                    <a href="download.html">Download</a>
                     &nbsp;·&nbsp;
                     <a href="zh/index.html" hreflang="zh-Hans" lang="zh-CN">中文</a>
                 </nav>
