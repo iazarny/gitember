@@ -61,6 +61,10 @@ public abstract class SwingUiTestBase {
         System.setProperty("user.home", fakeHome.toString());
 
         repoDir = GitFixtures.newInitializedRepo();
+        // IDE runners execute every test class in one JVM (Maven forks per class). A MainFrame
+        // left over from a previous class predates the new robot's AWT hierarchy, so the robot
+        // would see the frame but none of its components. Always start from a fresh frame.
+        discardMainFrameSingleton();
         robot = BasicRobot.robotWithNewAwtHierarchy();
 
         JFrame frame = execute(() -> {
@@ -82,6 +86,35 @@ public abstract class SwingUiTestBase {
             GitFixtures.delete(repoDir);
             GitFixtures.delete(fakeHome);
         }
+    }
+
+    private static void discardMainFrameSingleton() throws Exception {
+        java.lang.reflect.Field field = MainFrame.class.getDeclaredField("instance");
+        field.setAccessible(true);
+        execute(() -> {
+            MainFrame old = (MainFrame) field.get(null);
+            if (old != null) {
+                old.dispose();
+                field.set(null, null);
+            }
+            // Context is static too: drop the previous frame's listeners (only UI components
+            // subscribe) and leave any workspace a previous test opened.
+            Context.setWorkspace(null);
+            for (java.beans.PropertyChangeListener l : contextListeners().getPropertyChangeListeners()) {
+                if (l instanceof java.beans.PropertyChangeListenerProxy p) {
+                    contextListeners().removePropertyChangeListener(p.getPropertyName(), p.getListener());
+                } else {
+                    contextListeners().removePropertyChangeListener(l);
+                }
+            }
+            return null;
+        });
+    }
+
+    private static java.beans.PropertyChangeSupport contextListeners() throws Exception {
+        java.lang.reflect.Field pcs = Context.class.getDeclaredField("pcs");
+        pcs.setAccessible(true);
+        return (java.beans.PropertyChangeSupport) pcs.get(null);
     }
 
     /**

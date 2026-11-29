@@ -1,5 +1,5 @@
 
-set APP_VERSION=3.6.0
+set APP_VERSION=3.7.0
 set APP_JAR=gitember-%APP_VERSION%-SNAPSHOT.jar
 set MSIX_NAME=Gitember-%APP_VERSION%.msix
 

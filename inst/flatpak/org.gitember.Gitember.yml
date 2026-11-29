@@ -1,0 +1,68 @@
+# Flatpak manifest for Gitember.
+#
+# Wraps the jpackage app-image (Gitember/: native launcher + bundled jlink runtime + AOT cache)
+# built by ge-lin-installer.sh, so the Flatpak runs exactly the same bits as the .deb.
+# The app image is copied to /app/gitember; /app/bin/gitember starts its launcher.
+#
+# Build via ge-lin-installer.sh, or by hand from the repository root after the app image exists:
+#   flatpak-builder --user --force-clean --install-deps-from=flathub \
+#       --repo=flatpak-repo flatpak-build inst/flatpak/org.gitember.Gitember.yml
+#   flatpak build-bundle flatpak-repo Gitember-3.6.0.flatpak org.gitember.Gitember
+
+app-id: org.gitember.Gitember
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+command: gitember
+
+finish-args:
+  # Java AWT/Swing renders through X11 only (XWayland on Wayland sessions).
+  - --share=ipc
+  - --socket=x11
+  - --device=dri
+  # Clone / fetch / push, Ollama on localhost.
+  - --share=network
+  # Repositories can live anywhere in the user's files; also ~/.gitconfig, ~/.ssh, ~/.gitember.
+  - --filesystem=home
+  - --socket=ssh-auth
+  # Credential storage through the Secret Service (GNOME Keyring / KWallet).
+  - --talk-name=org.freedesktop.secrets
+  - --env=_JAVA_AWT_WM_NONREPARENTING=1
+
+modules:
+  - name: gitember
+    buildsystem: simple
+    sources:
+      # Relative to this manifest: the app image at the repository root.
+      - type: dir
+        path: ../../Gitember
+        dest: gitember
+      - type: file
+        path: org.gitember.Gitember.desktop
+      - type: file
+        path: org.gitember.Gitember.metainfo.xml
+      - type: file
+        path: ../../src/main/resources/icon/gitember-512.png
+      - type: file
+        path: ../../src/main/resources/icon/gitember-256.png
+      - type: file
+        path: ../../src/main/resources/icon/gitember-128.png
+      - type: file
+        path: ../../src/main/resources/icon/gitember-64.png
+      - type: file
+        path: ../../src/main/resources/icon/gitember-48.png
+      - type: script
+        # Not "gitember": that name is taken by the app-image directory above.
+        dest-filename: gitember-launcher
+        commands:
+          - exec /app/gitember/bin/Gitember "$@"
+    build-commands:
+      # cp -a keeps the timestamps of the AOT training run.
+      - cp -a gitember /app/gitember
+      - install -Dm755 gitember-launcher /app/bin/gitember
+      - install -Dm644 org.gitember.Gitember.desktop /app/share/applications/org.gitember.Gitember.desktop
+      - install -Dm644 org.gitember.Gitember.metainfo.xml /app/share/metainfo/org.gitember.Gitember.metainfo.xml
+      - |
+        for s in 48 64 128 256 512; do
+          install -Dm644 gitember-$s.png /app/share/icons/hicolor/${s}x${s}/apps/org.gitember.Gitember.png
+        done

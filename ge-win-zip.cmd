@@ -1,7 +1,7 @@
 @echo off
 setlocal
 
-set APP_VERSION=3.6.0
+set APP_VERSION=3.7.0
 set APP_JAR=gitember-%APP_VERSION%-SNAPSHOT.jar
 
 rem JVM AOT cache: the launcher points at $LOCALAPPDATA\Gitember\gitember.aot ($NAME is expanded

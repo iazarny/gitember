@@ -194,6 +194,14 @@
                         "@type": "Answer",
                         "text": "Gitember is a free Git GUI for Windows, macOS and Linux. It covers daily Git work plus side-by-side diffs, three-way merge, folder comparison, Git LFS, full-text search and pull request review, with no account or paid plan."
                     }
+                },
+                {
+                    "@type": "Question",
+                    "name": "What is DiffMan?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "DiffMan (https://diffman.org/) is a standalone product forked from Gitember. It is specially designed to track differences between text files, documents, image folders and directory trees, without needing a Git repository."
+                    }
                 }
             ]
         }
@@ -215,8 +223,9 @@
                 <li><a class="nav-link scrollto active" href="#hero">Home</a></li>
                 <li><a class="nav-link scrollto" href="#whats-new">What's New</a></li>
                 <li><a class="nav-link scrollto" href="#features">Features</a></li>
+                <li><a class="nav-link scrollto" href="#diffman">DiffMan</a></li>
                 <li><a class="nav-link scrollto" href="#faq">FAQ</a></li>
-                <li><a class="nav-link scrollto" href="#download">Download</a></li>
+                <li><a class="nav-link" href="download.html">Download</a></li>
                 <li><a class="nav-link scrollto" href="doc/docs/ge-intro">Docs</a></li>
                 <li><a class="nav-link" href="zh/index.html" hreflang="zh-Hans" lang="zh-CN">中文</a></li>
             </ul>
@@ -229,14 +238,25 @@
 <section id="hero" style="position:relative;">
 
     <a href="#ai-banner" class="scrollto" style="position:absolute; top:32px; right:16px; z-index:10;">
-        <img src="assets/img/3/aiseal.png" alt="AI Features"
+
+        <img id="aiseal" src="assets/img/3/aiseal.png" alt="AI Features"
              style="position:absolute; top:32px; right:16px; width:80px; height:auto; z-index:10;">
+
+        <script>
+            const date = new Date();
+            const month = date.getMonth();  // getMonth() returns 0-11
+
+            if (month === 11 || month === 0 ) {  // December or Jan
+                document.getElementById("aiseal").src = "assets/img/3/ny.png";
+             }
+        </script>
+
     </a>
 
     <div class="hero-text" data-aos="zoom-out">
         <h2>The Git GUI Client that works <em>your</em> way</h2>
         <p>Gitember brings the full power of Git to a clean, intuitive interface</p>
-        <a href="#download" class="btn-get-started scrollto">Download Free V 3.6 Nov 2026</a>
+        <a href="download.html" class="btn-get-started">Download Free V 3.7 Dec 2026</a>
         <p style="opacity:0.7; font-size:0.9rem;">Free &amp; Open Source &nbsp;·&nbsp; Windows · MacOS · Linux &nbsp;&nbsp;</p>
         <p style="opacity:0.7; font-size:0.9rem;">No account or registration required</p>
     </div>
@@ -303,47 +323,18 @@
     <section id="whats-new" style="padding: 70px 0; background:#fff;" data-aos="fade-up">
         <div class="container">
             <div class="section-header text-center mb-5">
-                <h2 class="section-title">What's New in Version 3.6</h2>
+                <h2 class="section-title">What's New in Version 3.7</h2>
                 <span class="section-divider"></span>
             </div>
             <div class="row g-4">
-
                 <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="0">
                     <div class="audience-card">
                         <div class="ac-icon"><i class="bi bi-translate"></i></div>
-                        <h4>Spanish &amp; Ukrainian</h4>
-                        <p>Gitember now speaks Spanish and Ukrainian. The UI language follows your operating system,
-                            or can be chosen in Settings.</p>
+                        <h4>Semantic difference</h4>
+                        <p>Semantic difference. Semantic difference has been added to
+                            compare xml, json, toml, properties files not only as text, but as data.</p>
                     </div>
                 </div>
-
-                <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
-                    <div class="audience-card">
-                        <div class="ac-icon"><i class="bi bi-ticket-detailed"></i></div>
-                        <h4>Jira &amp; Linear</h4>
-                        <p>Integration with ticketing systems: link your work to Jira and Linear issues without
-                            leaving the Git client.</p>
-                    </div>
-                </div>
-
-                <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
-                    <div class="audience-card">
-                        <div class="ac-icon"><i class="bi bi-terminal"></i></div>
-                        <h4>Git Commands</h4>
-                        <p>See the Git command line equivalent to each action you perform in the GUI - learn Git
-                            faster or reuse the commands in your scripts.</p>
-                    </div>
-                </div>
-
-                <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
-                    <div class="audience-card">
-                        <div class="ac-icon"><i class="bi bi-lightning-charge"></i></div>
-                        <h4>Faster Startup</h4>
-                        <p>Ahead-of-time cache support (JEP 544) on the Java 27 runtime: classes Gitember needs at
-                            startup are loaded and linked in advance.</p>
-                    </div>
-                </div>
-
             </div>
         </div>
     </section>
@@ -420,7 +411,7 @@
                             <div class="feature-icon-lg"><i class="bi bi-stars"></i></div>
                             <h2 class="mb-0">AI features</h2>
                         </div>
-                        <p>Gitember’s experimental AI features use a locally running AI model to enhance security
+                        <p>Gitember’s AI features use a locally running AI model to enhance security
                             and code review without sending your source code or data to the cloud.
                             AI can detect potential secrets before commits and generate plain-English summaries
                             of differences between branches.</p>
@@ -573,6 +564,63 @@
                     <img src="assets/img/3/folder-compare.png" style="width:100%; max-width:600px; height:auto;"
                          alt="Gitember folder comparison tool screenshot">
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======= DiffMan (sister product) ======= -->
+    <section id="diffman" style="padding: 70px 0; background:#fff;" data-aos="fade-up">
+        <div class="container">
+            <div class="section-header text-center mb-5">
+                <h2 class="section-title">Need Only Comparison? Meet DiffMan</h2>
+                <span class="section-divider"></span>
+                <p class="mt-3" style="color:#666; max-width:680px; margin:0 auto;">
+                    <a href="https://diffman.org/" target="_blank" rel="noopener"><strong>DiffMan</strong></a>
+                    is a standalone product forked from Gitember, specially designed to track differences
+                    between text files, documents, image folders and more.
+                </p>
+            </div>
+            <div class="row g-4">
+                <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="0">
+                    <div class="audience-card">
+                        <div class="ac-icon"><i class="bi bi-file-earmark-text"></i></div>
+                        <h4>Text Files</h4>
+                        <p>Side-by-side and unified diffs with syntax highlighting for source code, configs,
+                            logs and any plain text.</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                    <div class="audience-card">
+                        <div class="ac-icon"><i class="bi bi-file-earmark-richtext"></i></div>
+                        <h4>Documents</h4>
+                        <p>See what changed between two versions of a document - contracts, specs, reports -
+                            without hunting through pages by hand.</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                    <div class="audience-card">
+                        <div class="ac-icon"><i class="bi bi-images"></i></div>
+                        <h4>Image Folders</h4>
+                        <p>Compare folders of photos and graphics to quickly find added, removed or modified
+                            images.</p>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                    <div class="audience-card">
+                        <div class="ac-icon"><i class="bi bi-folder2-open"></i></div>
+                        <h4>Directory Trees</h4>
+                        <p>Colour-coded folder comparison for backups, build outputs and deployments, with
+                            one-click drill-down into file diffs.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-5">
+                <a href="https://diffman.org/" target="_blank" rel="noopener"
+                   style="display:inline-block; padding:10px 32px; border-radius:50px; background:#4154f1; color:#fff; font-weight:600;">
+                    <i class="bi bi-box-arrow-up-right"></i>&nbsp; Visit diffman.org
+                </a>
+                <p class="mt-3" style="color:#999; font-size:0.9rem;">The diff engine you know from Gitember,
+                    focused purely on comparison.</p>
             </div>
         </div>
     </section>
@@ -994,7 +1042,7 @@
                                     three-way merge, Git LFS, workspaces for several repositories, Lucene full-text
                                     search and in-app pull request review. If you searched for a GitHub Desktop
                                     alternative, start with the
-                                    <a href="#download">free download</a> or the
+                                    <a href="download.html">free download</a> or the
                                     <a href="git-gui-comparison.html">Git GUI comparison</a>.
                                 </p>
                             </div>
@@ -1098,6 +1146,22 @@
                         </li>
 
                         <li>
+                            <a data-bs-toggle="collapse" class="collapsed question" data-bs-target="#faq-diffman">
+                                Is there a comparison tool without Git?
+                                <i class="bi bi-chevron-down icon-show"></i>
+                                <i class="bi bi-chevron-up icon-close"></i>
+                            </a>
+                            <div id="faq-diffman" class="collapse" data-bs-parent=".faq-list">
+                                <p>
+                                    Yes - <a href="https://diffman.org/" target="_blank" rel="noopener">DiffMan</a>.
+                                    It is a product forked from Gitember and specially designed to track differences
+                                    between text files, documents, image folders and directory trees. Use it when you
+                                    only need to compare things and no Git repository is involved.
+                                </p>
+                            </div>
+                        </li>
+
+                        <li>
                             <a data-bs-toggle="collapse" class="collapsed question" data-bs-target="#faq-source">
                                 Where is the Gitember source code?
                                 <i class="bi bi-chevron-down icon-show"></i>
@@ -1126,89 +1190,9 @@
             <h2>Stop Struggling with the Command Line</h2>
             <p>Download Gitember 3 for free - a complete Git client with GitHub, GitLab, Bitbucket &amp; Gitea
                 integrations,<br>powerful diff tools, and a lightweight Swing UI that just works.</p>
+            <a href="download.html" class="btn-cta-white">Go to Downloads</a>
         </div>
     </div>
-
-    <!-- ======= Download Section ======= -->
-    <section id="download">
-        <div class="container" data-aos="fade-up">
-            <div class="row">
-                <div class="container-fluid" data-aos="fade-up" style="margin-top: 50px; margin-bottom: 30px;">
-                    <div class="section-header">
-                        <h2 class="section-title">Download Gitember</h2>
-                        <span class="section-divider"></span>
-                        <div>
-                            <div class="row g-0">
-                                <div class="col-lg-2 col-md-2">
-                                </div>
-                                <div class="col-lg-8 col-md-8">
-                                    <ul style="list-style-type: none;">
-                                        <li>
-                                            <a href="https://gitember.org/Gitember-3.6.0.msi"><span
-                                                    style="font-size: 24px;"><i class="bi bi-windows"></i> Windows MSI x86-64</span></a>
-                                        </li>
-                                        <li>
-                                            <a href="https://gitember.org/Gitember-3.6.0.zip"><span
-                                                    style="font-size: 24px;"><i class="bi bi-windows"></i> Windows ZIP x86-64</span></a>
-                                        </li>
-                                        <li>
-                                            <a href="https://apps.microsoft.com/detail/9NXNMLLGBGD4"><span
-                                                    style="font-size: 24px;"><i class="bi bi-windows"></i> Windows store </span></a>
-                                            <span style="display:inline-block; background:#28a745; color:#fff; font-size:0.7rem; font-weight:600; padding:2px 7px; border-radius:4px; vertical-align:middle; margin-left:4px;">better</span>
-                                        </li>
-                                        <li>
-                                            <a href="https://gitember.org/Gitember-3.6.0.dmg"><span
-                                                    style="font-size: 24px;"><i class="bi bi-apple"></i> Apple DMG arm64 (M1/Silicon)</span></a>
-                                            <span style="display:inline-block; background:#6c757d; color:#fff; font-size:0.7rem; font-weight:600; padding:2px 7px; border-radius:4px; vertical-align:middle; margin-left:4px;">signed</span>
-                                            <span style="display:inline-block; background:#0d6efd; color:#fff; font-size:0.7rem; font-weight:600; padding:2px 7px; border-radius:4px; vertical-align:middle; margin-left:2px;">notarized</span>
-                                        </li>
-                                        <li>
-                                            <a href="https://gitember.org/Gitember-3.6.0-amd64.deb"><span
-                                                    style="font-size: 24px;"><i class="bi bi-postcard-fill"></i> Linux DEB x86-64</span></a>
-                                        </li>
-                                        <li>
-                                            <a href="https://gitember.org/Gitember-3.6.0-arm64.deb"><span
-                                                    style="font-size: 24px;"><i class="bi bi-postcard-fill"></i> Linux DEB arm64</span></a>
-                                        </li>
-                                        <li>
-                                            <a href="https://gitember.org/Gitember-3.6.0.jar">
-                                <span style="font-size: 24px;">
-                                    ♨ Fat jar
-                                </span>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="https://github.com/iazarny/gitember"><span
-                                                    style="font-size: 24px;"><i
-                                                    class="bi bi-github"></i> Source code </span></a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                        <span class="section-divider"></span>
-                        <p class="mt-3" style="color:#aaa; text-align:center;">Free and open source. No account or
-                            registration required. Works offline.</p>
-                        <p class="mt-3" style="text-align:center;"><a href="git-gui-comparison.html">Manual comparison
-                            of Gitember with other Git gui tool</a></p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="row justify-content-center" style="margin-bottom: 60px;">
-                <div class="col-lg-6 col-md-8 text-center">
-                    <div style="background: rgba(255,255,255,0.06); border-radius: 8px; padding: 20px; margin-top: 10px;">
-                        <p style="color:#aaa; font-size:0.85rem; margin:0;">
-                            <i class="bi bi-info-circle"></i>&nbsp;
-                            Version 3.6 · Nov 2026<br>
-                            Questions? Mail <a href="mailto:iazarny@yahoo.com" style="color:#aaa;">Igor Azarny</a>
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </section>
 
 </main>
 
@@ -1232,7 +1216,9 @@
                     &nbsp;·&nbsp;
                     <a href="#faq" class="scrollto">FAQ</a>
                     &nbsp;·&nbsp;
-                    <a href="#download" class="scrollto">Download</a>
+                    <a href="https://diffman.org/" target="_blank" rel="noopener">DiffMan</a>
+                    &nbsp;·&nbsp;
+                    <a href="download.html">Download</a>
                     &nbsp;·&nbsp;
                     <a href="zh/index.html" hreflang="zh-Hans" lang="zh-CN">中文</a>
                 </nav>

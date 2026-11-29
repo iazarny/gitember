@@ -2,6 +2,7 @@ package com.az.gitember.ui.workingcopy;
 
 import com.az.gitember.ui.support.GitFixtures;
 import com.az.gitember.ui.support.SwingUiTestBase;
+import org.assertj.swing.core.matcher.JButtonMatcher;
 import org.assertj.swing.finder.WindowFinder;
 import org.assertj.swing.fixture.DialogFixture;
 import org.assertj.swing.fixture.FrameFixture;
@@ -31,7 +32,7 @@ class EditGitIgnoreUiTest extends SwingUiTestBase {
         editor.textBox("fileContentArea").setText("/secret.env\n");
         editor.button("saveFileButton").click();
         editor.button("closeFileButton").click();
-        settings.button("Cancel").click();
+        settings.button(JButtonMatcher.withText("Cancel")).click();
 
         assertTrue(Files.readString(repoDir.resolve(".gitignore")).contains("/secret.env"));
     }

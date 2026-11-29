@@ -29,3 +29,9 @@ build/
 
 *.bak
 
+
+# Flatpak build output (ge-lin-installer.sh)
+.flatpak-builder/
+flatpak-build/
+flatpak-repo/
+*.flatpak

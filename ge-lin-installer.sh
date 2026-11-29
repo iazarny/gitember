@@ -7,10 +7,13 @@
 # A rejected cache is not fatal: the app just starts without it.
 #
 # The training run opens a window: on a machine without a display use `xvfb-run ./ge-lin-installer.sh`.
+#
+# When flatpak-builder is installed, the same app image is also wrapped into a Flatpak bundle
+# (manifest: inst/flatpak/org.gitember.Gitember.yml). Skip it with NO_FLATPAK=1.
 
 set -e
 
-APP_VERSION="3.6.0"
+APP_VERSION="3.7.0"
 APP_JAR="gitember-${APP_VERSION}-SNAPSHOT.jar"
 AOT_CACHE="gitember.aot"
 
@@ -35,6 +38,10 @@ jpackage --input app/ \
    --java-options "${JAVA_OPTS} -XX:AOTCache=\$APPDIR/${AOT_CACHE}"
 
 find Gitember/lib/runtime/bin -type f ! -name java -delete
+
+# Flatpak (OSTree) stores every file with mtime 0, so train against jars with that same
+# timestamp; the deb below restores the trained (0) timestamps too, so both keep the cache.
+find Gitember/lib/app -type f -name '*.jar' -exec touch -d @0 {} +
 
 # --- AOT training: opens this repository, exits by itself, the JVM writes the cache ---
 APP_DIR="$(pwd)/Gitember/lib/app"
@@ -72,3 +79,20 @@ dpkg-deb --root-owner-group -b deb-work "$DEB"
 rm -rf deb-work
 
 echo "Created $DEB"
+
+# --- flatpak: wraps the same app image (copied to /app/gitember) ---
+if [ -n "${NO_FLATPAK}" ]; then
+    echo "NO_FLATPAK set, skipping Flatpak"
+elif ! command -v flatpak-builder >/dev/null 2>&1; then
+    echo "flatpak-builder not found, skipping Flatpak (sudo apt install flatpak flatpak-builder)"
+else
+    FLATPAK="Gitember-${APP_VERSION}.flatpak"
+    flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    rm -rf flatpak-build flatpak-repo "$FLATPAK"
+    flatpak-builder --user --force-clean --install-deps-from=flathub \
+        --repo=flatpak-repo flatpak-build inst/flatpak/org.gitember.Gitember.yml
+    flatpak build-bundle flatpak-repo "$FLATPAK" org.gitember.Gitember \
+        --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo
+    rm -rf flatpak-build
+    echo "Created $FLATPAK (install: flatpak install --user $FLATPAK)"
+fi

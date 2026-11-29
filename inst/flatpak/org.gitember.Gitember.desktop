@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Gitember
+GenericName=Git Client
+Comment=Free, open-source Git GUI client
+Exec=gitember
+Icon=org.gitember.Gitember
+Terminal=false
+Categories=Development;RevisionControl;
+Keywords=git;vcs;scm;diff;merge;commit;
+StartupWMClass=com-az-gitember-App
