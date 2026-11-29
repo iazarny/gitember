@@ -108,7 +108,7 @@
                 "name": "Gitember Open Source Project",
                 "url": "https://gitember.org"
             },
-            "softwareVersion": "3.6.0",
+            "softwareVersion": "3.7.0",
             "sameAs": [
                 "https://github.com/iazarny/gitember"
             ],
@@ -250,14 +250,25 @@
 <section id="hero" style="position:relative;">
 
     <a href="#ai" class="scrollto" style="position:absolute; top:32px; right:16px; z-index:10;">
-        <img src="../assets/img/3/aiseal.png" alt="AI 功能"
-             style="position:absolute; top:32px; right:16px; width:80px; height:auto; z-index:10;">
+        <img id="aiseal" src="../assets/img/3/aiseal.png" alt="AI 功能"
+             style="position:absolute; top:32px; right:16px; width:80px; height:auto; z-index:10;">c
+
+        <script>
+            const date = new Date();
+            const month = date.getMonth();  // getMonth() returns 0-11
+
+            if (month === 11 || month === 0 ) {  // December or Jan
+                document.getElementById("aiseal").src = "../assets/img/3/ny.png";
+            } else if (month === 1) { //february
+                document.getElementById("aiseal").src = "../assets/img/3/cny.png";
+            }
+        </script>
     </a>
 
     <div class="hero-text" data-aos="zoom-out">
         <h2>按<em>你的</em>方式工作的 Git 图形客户端</h2>
         <p>Gitember 将 Git 的全部能力带入简洁、直观的界面</p>
-        <a href="download.html" class="btn-get-started">免费下载 V 3.6 · 2026 年 11 月</a>
+        <a href="download.html" class="btn-get-started">免费下载 V 3.7 · 2026 年 11 月</a>
         <p style="opacity:0.7; font-size:0.9rem;">免费开源 &nbsp;·&nbsp; Windows · MacOS · Linux &nbsp;&nbsp;</p>
         <p style="opacity:0.7; font-size:0.9rem;">无需账号，无需注册</p>
     </div>
@@ -318,7 +329,7 @@
     <section id="whats-new" style="padding: 70px 0; background:#fff;" data-aos="fade-up">
         <div class="container">
             <div class="section-header text-center mb-5">
-                <h2 class="section-title">3.6 版本新功能</h2>
+                <h2 class="section-title">3.7 版本新功能</h2>
                 <span class="section-divider"></span>
             </div>
             <div class="row g-4">
@@ -326,34 +337,12 @@
                 <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="0">
                     <div class="audience-card">
                         <div class="ac-icon"><i class="bi bi-translate"></i></div>
-                        <h4>西班牙语和乌克兰语</h4>
-                        <p>Gitember 新增西班牙语和乌克兰语界面。界面语言默认跟随操作系统，也可以在设置中选择。</p>
+                        <h4>语义差异</h4>
+                        <p>引入了“语义差异”功能，旨在对 XML、JSON、TOML 及 properties 文件进行比较——不仅将其视为文本，更将其视为数据。。</p>
                     </div>
                 </div>
 
-                <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
-                    <div class="audience-card">
-                        <div class="ac-icon"><i class="bi bi-ticket-detailed"></i></div>
-                        <h4>Jira 和 Linear</h4>
-                        <p>与工单系统集成：无需离开 Git 客户端，即可将工作关联到 Jira 和 Linear 中的任务。</p>
-                    </div>
-                </div>
 
-                <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
-                    <div class="audience-card">
-                        <div class="ac-icon"><i class="bi bi-terminal"></i></div>
-                        <h4>Git 命令</h4>
-                        <p>查看与你在图形界面中执行的每个操作相对应的 Git 命令行——更快地学习 Git，或在脚本中复用这些命令。</p>
-                    </div>
-                </div>
-
-                <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
-                    <div class="audience-card">
-                        <div class="ac-icon"><i class="bi bi-lightning-charge"></i></div>
-                        <h4>更快启动</h4>
-                        <p>在 Java 27 运行时上支持预先（AOT）缓存（JEP 544）：Gitember 启动所需的类会被提前加载和链接。</p>
-                    </div>
-                </div>
 
             </div>
         </div>
