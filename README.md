@@ -12,23 +12,24 @@ A free, open-source Git GUI client for Linux, Windows, and macOS. Fast, lightwei
 * **No command-line memorization** — commit, branch, merge, stash, rebase through a clean visual interface
 * **Powerful diff viewer** — unified, context, and side-by-side modes with syntax highlighting for 40+ languages
 * **Folder comparison tool** — compare entire directory trees and spot added / removed / changed files at a glance
-* **Arbitrary file comparison tool** 
-* **Interactive rebase** 
-* **3-way conflict resolution** 
+* **Arbitrary file comparison tool**
+* **Interactive rebase**
+* **3-way conflict resolution**
 * **Pull Request review** — browse and review PRs from GitHub, GitLab, Bitbucket, and self-hosted Gitea without leaving the app
 * **Advanced full-text search** — search commits, file contents, Office documents, PDFs, images, and CAD files across the entire history
 * **Repository statistics** — commit frequency, lines changed per author, branch activity
 * **Git LFS support** — manage large binary assets with built-in LFS tooling
 * **Truly free** — open source, no account required, works offline
 
-## Downloads — Version 3.6.0 Nov 2026
+## Downloads — Version 3.5.1 Oct 2026
 
 | Platform         | Link                                                                                                                                                                                                               |
 |------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Windows (x64)    | MSI [Gitember-3.6.0.msi](https://gitember.org/Gitember-3.6.0.msi) <br/>Microsoft store https://apps.microsoft.com/detail/9NXNMLLGBGD4 <br/> Portable [Gitember-3.5.1.zip](https://gitember.org/Gitember-3.5.1.zip) |
-| macOS (M1)       | [Gitember-3.6.0.dmg](https://gitember.org/Gitember-3.6.0.dmg)                                                                                                                                                      | 
-| Linux  (x64)     | [Gitember-3.6.0.deb](https://gitember.org/Gitember-3.6.0.deb)                                                                                                                                                      | 
-| Fat jar. java 27 | [Gitember-3.6.0.jar](https://gitember.org/Gitember-3.6.0.jar)                                                                                                                                                      | 
+| Windows (x64)    | MSI [Gitember-3.7.0.msi](https://gitember.org/Gitember-3.7.0.msi) <br/>Microsoft store https://apps.microsoft.com/detail/9NXNMLLGBGD4 <br/> Portable [Gitember-3.5.1.zip](https://gitember.org/Gitember-3.5.1.zip) |
+| macOS (M1)       | [Gitember-3.7.0.dmg](https://gitember.org/Gitember-3.7.0.dmg)                                                                                                                                                      | 
+| Linux  (x64)     | [Gitember-3.7.0.deb](https://gitember.org/Gitember-3.7.0-amd64.deb)                                                                                                                                                      | 
+| Linux  (arm)     | [Gitember-3.7.0.deb](https://gitember.org/Gitember-3.7.0-arm64.deb)                                                                                                                                                      | 
+| Fat jar. java 21 | [Gitember-3.7.0.jar](https://gitember.org/Gitember-3.7.0.jar)                                                                                                                                                      | 
 
 
 More info and documentation: https://gitember.org
@@ -56,18 +57,21 @@ mvn test -Dtest=GitRepoServiceTest
 
 # Produce the runnable fat jar
 mvn package -DskipTests
-java -jar target/gitember-3.6.0-SNAPSHOT-boot.jar
+java -jar target/gitember-3.7.0-SNAPSHOT-boot.jar
 ```
 
 ## Changes
 
+
+### 3.7 · Nov 2026
+- Semantic difference for strucured files (JSON, XML, YAML, CSV, Properties)
 
 ### 3.6 · Nov 2026
 
 Add following features:
 - Spanish AND Ukrainian translations were added
 - Integration with ticketing systems (Jira, Linear)
-- Show Git commands, which are similar to the actions performed in the GUI 
+- Show Git commands, which are similar to the actions performed in the GUI
 - Add AOT JEP 544 support for Java 27
 
 ### 3.5.3 · Oct 2026
@@ -78,7 +82,7 @@ Add following features:
 - Support commit note
 - Enhance submodules support
 - Adjust LFS  support
-- Several small fixes - Undo commit, Rename branch (local and remote), Add merge preview, Force push option 
+- Several small fixes - Undo commit, Rename branch (local and remote), Add merge preview, Force push option
 
 
 ### 3.4 · Sep 2026
@@ -90,8 +94,8 @@ unit — handy when a project is split across multiple repos , for example:
 - a SPI and set of implementation
 
 
-  and you want to pull, push, commit, or just see the status of all of them
-  without opening each repository separately.
+and you want to pull, push, commit, or just see the status of all of them
+without opening each repository separately.
 
 
 ### 3.3 · Jun 2026
@@ -104,7 +108,7 @@ The changes in this revision  focus on improving the usability and functionality
 
 * **Interactive rebase** improvements
 * AI (experimental)
-  * Commit message generation 
+  * Commit message generation
   * Change default model from llama3.2 to qwen2.5-coder
 * Security fixes
   * Verify ollama checksum after installation
@@ -113,7 +117,7 @@ The changes in this revision  focus on improving the usability and functionality
 
 ### 3.2 · May 2026
 
-* Added 3 way merge for conflict resolving 
+* Added 3 way merge for conflict resolving
 * Worktree support
 * AI (experimental)
   * Secret leak detection
@@ -123,8 +127,8 @@ The changes in this revision  focus on improving the usability and functionality
 
 * **Interactive rebase** has beed added
 * Secret leak detection (experimental)
-* Author and Commiter overwrite 
-* Speedup statistics up to 3 times 
+* Author and Commiter overwrite
+* Speedup statistics up to 3 times
 * Small bug fixes
 
 ### 3.0 · March 2026
