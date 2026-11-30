@@ -64,7 +64,7 @@ java -jar target/gitember-3.7.0-SNAPSHOT-boot.jar
 
 
 ### 3.7 · Nov 2026
-- Semantic difference for strucured files (JSON, XML, YAML, CSV, Properties)
+- Semantic difference for structured files (JSON, XML, YAML, CSV, Properties)
 
 ### 3.6 · Nov 2026
 
