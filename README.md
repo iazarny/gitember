@@ -140,3 +140,11 @@ The changes in this revision  focus on improving the usability and functionality
 ### 2.x.x
 The Fx version available by tags
 
+## Generative AI Disclosure
+
+Generative AI tools were used as development assistants during Gitember's development. AI-assisted contributions were reviewed and integrated under human supervision.
+
+Gitember also provides optional local AI-powered features through Ollama. These features process data locally without sending source code to cloud AI services.
+
+See our [Generative AI Usage Disclosure](docs/GENERATIVE_AI_DISCLOSURE.md) for details.
+
