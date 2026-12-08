@@ -5220,11 +5220,13 @@ public class GitRepoService implements AutoCloseable {
 
     /**
      * Returns all worktrees for this repository by parsing
-     * {@code git worktree list --porcelain} output.
+     * {@code git worktree list --porcelain} output. The entry whose folder is this
+     * repository's work tree is marked {@link com.az.gitember.data.WorktreeInfo#isCurrent()}.
      */
     public List<com.az.gitember.data.WorktreeInfo> listWorktrees() throws Exception {
         List<String> lines = runGit("worktree", "list", "--porcelain");
         List<com.az.gitember.data.WorktreeInfo> result = new ArrayList<>();
+        Path currentWorkTree = repository.isBare() ? null : realPath(repository.getWorkTree().toPath());
 
         String path = null;
         String head = null;
@@ -5237,7 +5239,8 @@ public class GitRepoService implements AutoCloseable {
             if (line.startsWith("worktree ")) {
                 if (path != null) {
                     result.add(new com.az.gitember.data.WorktreeInfo(
-                            path, head, branch, result.isEmpty(), locked, prunable));
+                            path, head, branch, result.isEmpty(), locked, prunable,
+                            isSameFolder(path, currentWorkTree)));
                 }
                 path     = line.substring("worktree ".length()).trim();
                 head     = null;
@@ -5256,9 +5259,24 @@ public class GitRepoService implements AutoCloseable {
         }
         if (path != null) {
             result.add(new com.az.gitember.data.WorktreeInfo(
-                    path, head, branch, result.isEmpty(), locked, prunable));
+                    path, head, branch, result.isEmpty(), locked, prunable,
+                    isSameFolder(path, currentWorkTree)));
         }
         return result;
+    }
+
+    /** {@code true} when {@code path} names the folder {@code folder} (symlinks resolved). */
+    private static boolean isSameFolder(String path, Path folder) {
+        return folder != null && path != null && folder.equals(realPath(Path.of(path)));
+    }
+
+    /** Real path when the folder exists (resolves e.g. /var -> /private/var), else the normalized absolute path. */
+    private static Path realPath(Path p) {
+        try {
+            return p.toRealPath();
+        } catch (IOException e) {
+            return p.toAbsolutePath().normalize();
+        }
     }
 
     /**

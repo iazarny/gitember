@@ -1,6 +1,7 @@
 package com.az.gitember.service;
 
 import com.az.gitember.data.ScmItem;
+import com.az.gitember.data.WorktreeInfo;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
@@ -133,6 +134,24 @@ class GitRepoServiceWorktreeTest {
         assertTrue(Files.exists(mainDir.resolve(SHARED)), "main checkout must not be touched");
         try (Git git = new Git(service.getRepository())) {
             assertTrue(git.status().call().getAdded().contains("renamed.txt"));
+        }
+    }
+
+    @Test
+    void listWorktrees_marksWorktreeServiceIsOpenOnAsCurrent() throws Exception {
+        List<WorktreeInfo> fromWorktree = service.listWorktrees();
+        assertEquals(2, fromWorktree.size());
+        assertEquals(List.of(false, true), fromWorktree.stream().map(WorktreeInfo::isCurrent).toList(),
+                "opened on the linked worktree: only it is current");
+        assertTrue(fromWorktree.get(0).isMain());
+
+        GitRepoService mainService = new GitRepoService(mainDir.resolve(".git").toString());
+        try {
+            List<WorktreeInfo> fromMain = mainService.listWorktrees();
+            assertEquals(List.of(true, false), fromMain.stream().map(WorktreeInfo::isCurrent).toList(),
+                    "opened on the main checkout: only the main worktree is current");
+        } finally {
+            mainService.getRepository().close();
         }
     }
 
