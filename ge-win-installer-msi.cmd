@@ -1,5 +1,5 @@
 
-set APP_VERSION=3.7.0
+set APP_VERSION=3.7.1
 set APP_JAR=gitember-%APP_VERSION%-SNAPSHOT.jar
 
 rem JVM AOT cache: built by Gitember itself in the background on first start, at
