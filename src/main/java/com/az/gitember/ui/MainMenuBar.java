@@ -359,29 +359,18 @@ public class MainMenuBar extends JMenuBar {
             catch (Exception ex) { /* ignore */ }
         });
         helpMenu.add(helpContentsItem);
-        helpMenu.addSeparator();
 
         aboutItem = new JMenuItem(I18n.t("about"), KeyEvent.VK_A);
-        aboutItem.addActionListener(e -> {
-            JEditorPane ep = new JEditorPane("text/html",
-                    I18n.t("gitember36GitGui"));
-            ep.setEditable(false);
-            ep.setOpaque(false);
-            ep.addHyperlinkListener(ev -> {
-                if (ev.getEventType() == HyperlinkEvent.EventType.ACTIVATED) {
-                    try {
-                        Desktop.getDesktop().browse(ev.getURL().toURI());
-                    }
-                    catch (Exception ex) { /* ignore */ }
-                }
-            });
-            JOptionPane.showMessageDialog(
-                    SwingUtilities.getWindowAncestor(this),
-                    ep,
-                    I18n.t("aboutGitember"),
-                    JOptionPane.INFORMATION_MESSAGE);
-        });
-        helpMenu.add(aboutItem);
+        aboutItem.addActionListener(e -> showAboutDialog());
+        if (GitemberUtil.isMac() && Desktop.isDesktopSupported()
+                && Desktop.getDesktop().isSupported(Desktop.Action.APP_ABOUT)) {
+            // Standard macOS placement: application menu -> "About Gitember", like Settings
+            // uses the native "Settings..." item. Not duplicated in Help.
+            Desktop.getDesktop().setAboutHandler(e -> SwingUtilities.invokeLater(this::showAboutDialog));
+        } else {
+            helpMenu.addSeparator();
+            helpMenu.add(aboutItem);
+        }
 
         // -- Menu bar order ----------------------------------------------------
         add(fileMenu);
@@ -394,6 +383,27 @@ public class MainMenuBar extends JMenuBar {
 
         setRepoActionsEnabled(false);
         setWorkspaceActionEnabled(false);
+    }
+
+    /** Shows the About dialog; reached from Help -> About, or the application menu on macOS. */
+    private void showAboutDialog() {
+        JEditorPane ep = new JEditorPane("text/html",
+                I18n.t("gitember36GitGui"));
+        ep.setEditable(false);
+        ep.setOpaque(false);
+        ep.addHyperlinkListener(ev -> {
+            if (ev.getEventType() == HyperlinkEvent.EventType.ACTIVATED) {
+                try {
+                    Desktop.getDesktop().browse(ev.getURL().toURI());
+                }
+                catch (Exception ex) { /* ignore */ }
+            }
+        });
+        JOptionPane.showMessageDialog(
+                SwingUtilities.getWindowAncestor(this),
+                ep,
+                I18n.t("aboutGitember"),
+                JOptionPane.INFORMATION_MESSAGE);
     }
 
     // -- Recent projects & workspaces ------------------------------------------
