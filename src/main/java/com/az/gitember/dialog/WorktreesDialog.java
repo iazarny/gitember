@@ -3,10 +3,12 @@ package com.az.gitember.dialog;
 import com.az.gitember.service.I18n;
 import com.az.gitember.data.WorktreeInfo;
 import com.az.gitember.service.Context;
+import com.az.gitember.ui.maintree.CellRenderer;
 import com.az.gitember.ui.misc.Util;
 
 import javax.swing.*;
 import javax.swing.table.AbstractTableModel;
+import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -48,6 +50,7 @@ public class WorktreesDialog extends JDialog {
         table.getColumnModel().getColumn(1).setPreferredWidth(160);
         table.getColumnModel().getColumn(2).setPreferredWidth(80);
         table.getColumnModel().getColumn(3).setPreferredWidth(60);
+        table.setDefaultRenderer(Object.class, new CurrentWorktreeRenderer());
 
         table.getSelectionModel().addListSelectionListener(e -> updateButtons());
 
@@ -252,6 +255,22 @@ public class WorktreesDialog extends JDialog {
     /** The worktree the user chose to open, or {@code null}. */
     public WorktreeInfo getSelectedToOpen() {
         return selectedToOpen;
+    }
+
+    /** Shows the worktree the open repository is checked out in like the current branch: bold, accent color. */
+    private class CurrentWorktreeRenderer extends DefaultTableCellRenderer {
+        @Override
+        public Component getTableCellRendererComponent(JTable t, Object value, boolean isSelected,
+                                                       boolean hasFocus, int row, int column) {
+            super.getTableCellRendererComponent(t, value, isSelected, hasFocus, row, column);
+            boolean current = model.getRow(t.convertRowIndexToModel(row)).isCurrent();
+            setFont(current ? t.getFont().deriveFont(Font.BOLD) : t.getFont());
+            if (!isSelected) {
+                // DefaultTableCellRenderer remembers the last unselected foreground, so always set it.
+                setForeground(current ? CellRenderer.currentBranchColor() : t.getForeground());
+            }
+            return this;
+        }
     }
 
     // ── Table model ───────────────────────────────────────────────────────────

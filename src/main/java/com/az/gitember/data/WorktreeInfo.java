@@ -11,15 +11,22 @@ public class WorktreeInfo {
     private final boolean main;
     private final boolean locked;
     private final boolean prunable;
+    private final boolean current;  // the worktree the open repository is checked out in
 
     public WorktreeInfo(String path, String head, String branch,
                         boolean main, boolean locked, boolean prunable) {
+        this(path, head, branch, main, locked, prunable, false);
+    }
+
+    public WorktreeInfo(String path, String head, String branch,
+                        boolean main, boolean locked, boolean prunable, boolean current) {
         this.path     = path;
         this.head     = head;
         this.branch   = branch;
         this.main     = main;
         this.locked   = locked;
         this.prunable = prunable;
+        this.current  = current;
     }
 
     public String getPath()   { return path; }
@@ -35,6 +42,9 @@ public class WorktreeInfo {
     public boolean isMain()     { return main; }
     public boolean isLocked()   { return locked; }
     public boolean isPrunable() { return prunable; }
+
+    /** {@code true} for the worktree the currently open repository is checked out in. */
+    public boolean isCurrent()  { return current; }
 
     public String getShortHead() {
         return (head != null && head.length() >= 7) ? head.substring(0, 7) : (head != null ? head : "");
