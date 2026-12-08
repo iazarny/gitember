@@ -167,7 +167,7 @@ public class ProjectSettingsDialog extends JDialog {
 
     private void openRepoAllowedSignersEditor() {
         if (Context.getGitRepoService() != null && Context.getGitRepoService().getRepository() != null) {
-            Path path = Context.getGitRepoService().getRepository().getDirectory().toPath()
+            Path path = Context.getGitRepoService().getRepository().getCommonDirectory().toPath()
                     .resolve(Const.ALLOWED_SIGNERS_NAME);
             FileViewerWindow.openForEdit(I18n.t("editAllowedSigners"), path);
         }

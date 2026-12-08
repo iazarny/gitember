@@ -97,13 +97,6 @@ public class GitRepoService implements AutoCloseable {
 
     private final Repository repository;
 
-    /**
-     * For linked worktrees: the worktree-specific git dir (e.g. {@code .git/worktrees/<name>}).
-     * {@code null} for regular (main) repositories.
-     * Used to read the worktree-local HEAD and to locate the worktree-specific index.
-     */
-    private final File worktreeGitDir;
-
     private final BranchLiveTimeAdapter branchLiveTimeAdapter = new BranchLiveTimeAdapter();
 
     /**
@@ -172,24 +165,21 @@ public class GitRepoService implements AutoCloseable {
         this.owner = owner;
         File gitDirFile = new File(gitFolder);
         if (gitDirFile.isFile()) {
-            // Linked worktree: .git is a FILE containing "gitdir: <path>" pointer.
-            // JGit 6.x does NOT support the git "commondir" mechanism, so we must
-            // manually resolve the common (main) .git directory and open that as the
-            // JGit gitDir.  This gives full access to all refs (branches, tags, remotes,
-            // stash) and the shared object database.  We then point JGit at the
-            // worktree-specific index so that status/diff work correctly against the
-            // files actually checked out in this worktree.
+            // Linked worktree: .git is a FILE containing a "gitdir: <path>" pointer to the
+            // worktree-specific git dir (.git/worktrees/<name>), whose "commondir" file points
+            // back to the main .git. JGit 7 supports this layout natively: HEAD, index and other
+            // per-worktree files are read from the worktree git dir, while refs, objects and
+            // config come from the common dir. Opening the MAIN .git as gitDir instead would make
+            // every HEAD lookup (diff base, commit, amend, LFS, ...) use the main checkout's
+            // branch -- see GitHub issue #90.
             File resolvedWorktreeGitDir = resolveGitDirFromFile(gitDirFile);
-            File mainGitDir = resolveCommonDir(resolvedWorktreeGitDir);
-            this.worktreeGitDir = resolvedWorktreeGitDir;
             this.repository = new FileRepositoryBuilder()
                     .readEnvironment()
-                    .setGitDir(mainGitDir)
+                    .setGitDir(resolvedWorktreeGitDir)
+                    .setGitCommonDir(resolveCommonDir(resolvedWorktreeGitDir))
                     .setWorkTree(gitDirFile.getParentFile())
-                    .setIndexFile(new File(resolvedWorktreeGitDir, "index"))
                     .build();
         } else {
-            this.worktreeGitDir = null;
             this.repository = new FileRepositoryBuilder()
                     .readEnvironment()
                     .setGitDir(gitDirFile)
@@ -310,14 +300,12 @@ public class GitRepoService implements AutoCloseable {
 
     public GitRepoService(final Repository repo) {
         this.repository = repo;
-        this.worktreeGitDir = null;
         this.owner = null;
     }
 
     public GitRepoService() {
         super();
         repository = null;
-        this.worktreeGitDir = null;
         this.owner = null;
     }
 
@@ -438,8 +426,8 @@ public class GitRepoService implements AutoCloseable {
      */
     public void renameFile(final String fileNameOld, final String fileNameNew) throws Exception {
         try (Git git = new Git(repository)) {
-            String workignDir = repository.getDirectory().getAbsolutePath().replace(".git", "");
-            Files.move(Path.of(workignDir, fileNameOld), Path.of(workignDir, fileNameNew));
+            Path workingDir = repository.getWorkTree().toPath();
+            Files.move(workingDir.resolve(fileNameOld), workingDir.resolve(fileNameNew));
             AddCommand command = git.add();
             command.addFilepattern(fileNameNew);
             addCommandLine(docGen.commandLine(command));
@@ -1694,23 +1682,6 @@ public class GitRepoService implements AutoCloseable {
     }
 
     public CommitInfo getHead() throws Exception {
-        if (worktreeGitDir != null) {
-            // For a linked worktree the HEAD file lives in the worktree-specific git dir,
-            // not in the main .git that JGit is opened against.
-            File headFile = new File(worktreeGitDir, Constants.HEAD);
-            if (!headFile.isFile()) {
-                return new CommitInfo(null, null);
-            }
-            String headContent = Files.readString(headFile.toPath()).trim();
-            String refName;
-            if (headContent.startsWith("ref: ")) {
-                refName = headContent.substring("ref: ".length()).trim();
-            } else {
-                refName = headContent; // detached HEAD — SHA
-            }
-            ObjectId objectId = repository.resolve(refName);
-            return new CommitInfo(refName, objectId != null ? objectId.getName() : null);
-        }
         final Ref head = repository.exactRef(Constants.HEAD);
         if (head == null) {
             return new CommitInfo(null, null);
@@ -1723,20 +1694,10 @@ public class GitRepoService implements AutoCloseable {
     }
 
     /**
-     * Returns the short branch name for the current context: for a linked worktree this is
-     * read directly from the worktree-specific HEAD file; for a regular repository it
-     * delegates to {@link Repository#getBranch()}.
+     * Returns the short branch name of the current checkout (the linked worktree's own HEAD
+     * when the service was opened on a worktree).
      */
     private String getEffectiveBranch() throws IOException {
-        if (worktreeGitDir != null) {
-            File headFile = new File(worktreeGitDir, Constants.HEAD);
-            if (!headFile.isFile()) return null;
-            String headContent = Files.readString(headFile.toPath()).trim();
-            if (headContent.startsWith("ref: " + Constants.R_HEADS)) {
-                return headContent.substring(("ref: " + Constants.R_HEADS).length()).trim();
-            }
-            return null; // detached HEAD
-        }
         return repository.getBranch();
     }
 
@@ -1831,7 +1792,8 @@ public class GitRepoService implements AutoCloseable {
      * @param newMessage new message to store
      */
     public void renameStash(int stashIndex, String newMessage) throws IOException {
-        File logFile = new File(repository.getDirectory(), "logs/refs/stash");
+        // Stash reflog is shared by all worktrees, so it lives in the common git dir.
+        File logFile = new File(repository.getCommonDirectory(), "logs/refs/stash");
         if (!logFile.exists()) throw new IOException(I18n.t("noStashLogFound"));
 
         List<String> lines = Files.readAllLines(logFile.toPath(), StandardCharsets.UTF_8);
@@ -2162,10 +2124,9 @@ public class GitRepoService implements AutoCloseable {
     boolean isLfsRepo(Repository repo) {
         boolean lfs = false;
         if (repo != null && repo.getDirectory() != null) {
-            Path attrPath = Paths.get(repo.getDirectory().getAbsolutePath()
-                    .replace(Const.GIT_FOLDER, Const.GIT_ATTR_NAME)
-                    .replaceAll("/$", ""));
-            if (Files.exists(attrPath)) {
+            Path attrPath = repo.isBare() ? null
+                    : repo.getWorkTree().toPath().resolve(Const.GIT_ATTR_NAME);
+            if (attrPath != null && Files.exists(attrPath)) {
                 try {
                     String content = Files.readString(attrPath);
                     if (content.toLowerCase(Locale.ROOT).contains("filter=lfs")
@@ -2177,7 +2138,10 @@ public class GitRepoService implements AutoCloseable {
                 }
             }
             if (!lfs) {
-                lfs = Files.exists(Paths.get(repo.getDirectory().getAbsolutePath(), Const.GIT_LFS_FOLDER));
+                // JGit LFS stores objects under the (worktree) git dir; git-lfs uses the common dir.
+                lfs = Files.exists(repo.getDirectory().toPath().resolve(Const.GIT_LFS_FOLDER))
+                        || (repo.getCommonDirectory() != null
+                            && Files.exists(repo.getCommonDirectory().toPath().resolve(Const.GIT_LFS_FOLDER)));
             }
         }
         return lfs;
@@ -2401,20 +2365,7 @@ public class GitRepoService implements AutoCloseable {
     public List<ScmItem> getStatuses(ProgressMonitor progressMonitor) {
         final List<ScmItem> scmItems = new ArrayList<>();
         try {
-            // Determine which HEAD commit to compare the index against.
-            // For a linked worktree the HEAD lives in the worktree-specific git dir, not in
-            // the main .git directory that JGit is opened with.
-            String headRevStr;
-            if (worktreeGitDir != null) {
-                File headFile = new File(worktreeGitDir, Constants.HEAD);
-                String headContent = Files.readString(headFile.toPath()).trim();
-                headRevStr = headContent.startsWith("ref: ")
-                        ? headContent.substring("ref: ".length()).trim()
-                        : headContent;
-            } else {
-                headRevStr = Constants.HEAD;
-            }
-
+            final String headRevStr = Constants.HEAD;
             ObjectId headId = repository.resolve(headRevStr);
 
             FileTreeIterator workingTreeIt = new FileTreeIterator(repository);
@@ -3026,10 +2977,7 @@ public class GitRepoService implements AutoCloseable {
     }
 
     private Path getGitAttrPath() {
-        String attrFile = repository.getDirectory().getAbsolutePath()
-                .replace(Const.GIT_FOLDER, Const.GIT_ATTR_NAME)
-                .replaceAll("/$", "");
-        return Paths.get(attrFile);
+        return repository.getWorkTree().toPath().resolve(Const.GIT_ATTR_NAME);
     }
 
 
@@ -5094,7 +5042,7 @@ public class GitRepoService implements AutoCloseable {
         Path path = globalSshPath(Const.ALLOWED_SIGNERS_NAME);
         Settings settings = Context.getSettings();
         if (settings != null && settings.isRepositoryAllowedSigners() && repository != null) {
-            path = repository.getDirectory().toPath().resolve(Const.ALLOWED_SIGNERS_NAME);
+            path = repository.getCommonDirectory().toPath().resolve(Const.ALLOWED_SIGNERS_NAME);
         }
         return path;
     }
