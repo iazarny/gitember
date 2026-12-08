@@ -2,7 +2,6 @@ package com.az.gitember.ui.maintree;
 
 import com.az.gitember.data.ScmBranch;
 import com.az.gitember.data.TreeNodeData;
-import com.az.gitember.data.WorktreeInfo;
 import com.az.gitember.ui.misc.Util;
 import org.kordamp.ikonli.fontawesome5.FontAwesomeSolid;
 import org.kordamp.ikonli.fontawesome5.FontAwesomeRegular;
@@ -56,14 +55,9 @@ public class CellRenderer extends DefaultTreeCellRenderer {
                         && branch.getBranchType() == ScmBranch.BranchType.LOCAL
                         && branch.isHead();
 
-                boolean isCurrentWorktree = (data.type() == NodeType.WORKTREE || data.type() == NodeType.WORKTREE_MAIN)
-                        && data.data() instanceof WorktreeInfo wt
-                        && wt.isCurrent();
-
-                boolean highlight = isCurrentLocalBranch || isCurrentWorktree;
                 Font baseFont = tree.getFont();
-                setFont(highlight ? baseFont.deriveFont(Font.BOLD) : baseFont.deriveFont(Font.PLAIN));
-                if (highlight && !sel) {
+                setFont(isCurrentLocalBranch ? baseFont.deriveFont(Font.BOLD) : baseFont.deriveFont(Font.PLAIN));
+                if (isCurrentLocalBranch && !sel) {
                     setForeground(currentBranchColor());
                 }
             }
@@ -72,11 +66,8 @@ public class CellRenderer extends DefaultTreeCellRenderer {
         return this;
     }
 
-    /**
-     * Highlight color for the current local branch and the current worktree; falls back if the
-     * L&F doesn't define an accent color.
-     */
-    public static Color currentBranchColor() {
+    /** Highlight color for the current local branch node; falls back if the L&F doesn't define an accent color. */
+    private static Color currentBranchColor() {
         Color accent = UIManager.getColor("Component.accentColor");
         return accent != null ? accent : new Color(0x2E7D32);
     }
