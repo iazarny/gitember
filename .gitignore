@@ -34,4 +34,5 @@ build/
 .flatpak-builder/
 flatpak-build/
 flatpak-repo/
+release-out/
 *.flatpak
