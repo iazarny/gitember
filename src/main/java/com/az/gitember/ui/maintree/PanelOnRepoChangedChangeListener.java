@@ -38,6 +38,8 @@ public class PanelOnRepoChangedChangeListener implements PropertyChangeListener 
 
             SwingUtilities.invokeLater(() -> {
                 panel.refreshTree();
+                panel.updateSuperprojectNode(Context.getCurrentProject()
+                        .flatMap(p -> p.getSuperprojectFolder()).orElse(null));
                 panel.updateStateLabel();
                 panel.tree.clearSelection();          // <-- add: makes the next setSelectionPath a real change
                 panel.tree.setSelectionPath(new TreePath(new Object[]{panel.rootNode, panel.workingCopyNode}));

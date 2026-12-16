@@ -124,6 +124,54 @@ class GitRepoServiceSubmoduleTest {
         assertTrue(diff.contains("diff --git a/libs/child"), diff);
     }
 
+    /**
+     * Opening a submodule's checkout (whose .git is a "gitdir: ../.git/modules/x" file) must bind
+     * to the submodule's own refs and objects, not the superproject's. Previously the missing
+     * "commondir" file made the linked-worktree fallback pick the superproject's .git as common
+     * dir, so HEAD resolved to the parent's commit: parent files showed as deleted and every
+     * submodule file as added.
+     */
+    @Test
+    void openSubmoduleCheckout_usesSubmoduleRefsNotSuperproject() throws Exception {
+        parentService.addSubmodule(childDir.toUri().toString(), "libs/child", null);
+        parentService.commitSubmoduleChange("libs/child", "add child",
+                "Test User", "test@example.com");
+
+        Path subDir = parentDir.resolve("libs/child");
+        assertTrue(Files.isRegularFile(subDir.resolve(".git")), "submodule .git should be a gitdir file");
+        Files.writeString(subDir.resolve("child.txt"), "edited\n");
+        Files.writeString(subDir.resolve("new.txt"), "new\n");
+
+        GitRepoService subService = new GitRepoService(subDir.resolve(".git").toString());
+        try {
+            Repository subRepo = subService.getRepository();
+            assertEquals(subRepo.getDirectory().getCanonicalFile(), subRepo.getCommonDirectory().getCanonicalFile());
+            assertEquals(subDir.toFile().getCanonicalFile(), subRepo.getWorkTree().getCanonicalFile());
+
+            Map<String, String> byPath = new java.util.TreeMap<>();
+            subService.getStatuses(null).forEach(i -> byPath.put(i.getShortName(), i.getAttribute().getStatus()));
+            assertEquals(Map.of(
+                    "child.txt", com.az.gitember.data.ScmItem.Status.MODIFIED,
+                    "new.txt", com.az.gitember.data.ScmItem.Status.UNTRACKED), byPath);
+        } finally {
+            subService.getRepository().close();
+        }
+    }
+
+    @Test
+    void findSuperprojectWorkTree_returnsParentOnlyForRegisteredSubmodule() throws Exception {
+        parentService.addSubmodule(childDir.toUri().toString(), "libs/child", null);
+        Path subDir = parentDir.resolve("libs/child");
+
+        assertEquals(java.util.Optional.of(parentDir.toFile().getCanonicalFile()),
+                GitRepoService.findSuperprojectWorkTree(subDir.toFile()));
+        // The superproject itself is not a submodule of anything.
+        assertTrue(GitRepoService.findSuperprojectWorkTree(parentDir.toFile()).isEmpty());
+        // A plain folder inside the parent's work tree is not a submodule either.
+        Path plain = Files.createDirectories(parentDir.resolve("docs"));
+        assertTrue(GitRepoService.findSuperprojectWorkTree(plain.toFile()).isEmpty());
+    }
+
     @Test
     void removeSubmodule_dropsGitlinkAndWorkingTree() throws Exception {
         parentService.addSubmodule(childDir.toUri().toString(), "libs/child", null);

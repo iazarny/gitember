@@ -294,8 +294,16 @@ public class GitRepoService implements AutoCloseable {
             }
             return resolved.getCanonicalFile();
         }
-        // Fallback: assume standard layout .git/worktrees/<name>/ → parent's parent is main .git
-        return worktreeGitDir.getParentFile().getParentFile().getCanonicalFile();
+        // No commondir file: this is not a linked worktree but a submodule (.git/modules/<path>)
+        // or a --separate-git-dir checkout, whose git dir is self-contained. Only fall back to the
+        // parent's parent for the standard .git/worktrees/<name>/ layout; otherwise a submodule
+        // would read the SUPERPROJECT's refs, so HEAD resolves to the parent's commit and the
+        // working copy shows parent files as deleted and submodule files as added.
+        File parent = worktreeGitDir.getParentFile();
+        if (parent != null && "worktrees".equals(parent.getName()) && parent.getParentFile() != null) {
+            return parent.getParentFile().getCanonicalFile();
+        }
+        return worktreeGitDir.getCanonicalFile();
     }
 
     public GitRepoService(final Repository repo) {
@@ -4837,6 +4845,40 @@ public class GitRepoService implements AutoCloseable {
             }
             return cmd.call();
         }
+    }
+
+    /**
+     * Finds the superproject that contains {@code workTree} as a submodule, like
+     * {@code git rev-parse --show-superproject-working-tree}: the nearest enclosing repository
+     * whose {@code .gitmodules} registers this folder's path. Returns empty for a top-level repo.
+     */
+    public static Optional<File> findSuperprojectWorkTree(File workTree) {
+        try {
+            File self = workTree.getCanonicalFile();
+            for (File dir = self.getParentFile(); dir != null; dir = dir.getParentFile()) {
+                if (!new File(dir, Constants.DOT_GIT).exists()) {
+                    continue;
+                }
+                // Nearest enclosing repository: either it registers us, or we are not a submodule.
+                File modules = new File(dir, Constants.DOT_GIT_MODULES);
+                if (!modules.isFile()) {
+                    return Optional.empty();
+                }
+                String rel = dir.toPath().relativize(self.toPath()).toString().replace('\\', '/');
+                FileBasedConfig cfg = new FileBasedConfig(modules, FS.DETECTED);
+                cfg.load();
+                for (String name : cfg.getSubsections(ConfigConstants.CONFIG_SUBMODULE_SECTION)) {
+                    if (rel.equals(cfg.getString(ConfigConstants.CONFIG_SUBMODULE_SECTION, name,
+                            ConfigConstants.CONFIG_KEY_PATH))) {
+                        return Optional.of(dir);
+                    }
+                }
+                return Optional.empty();
+            }
+        } catch (IOException | ConfigInvalidException e) {
+            log.log(Level.FINE, "Cannot detect superproject of " + workTree, e);
+        }
+        return Optional.empty();
     }
 
     /**

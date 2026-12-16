@@ -700,13 +700,28 @@ public class Project implements Serializable, Comparable<Project>  {
         Context.fire(this, Context.PROP_PULL_REQUESTS, old, value);
     }
 
+    /**
+     * Work tree of the superproject when this repository is checked out as one of its
+     * submodules; empty for a top-level repository. Read from disk on every call (a few file
+     * checks), so it stays correct if the submodule is later removed.
+     */
+    public java.util.Optional<String> getSuperprojectFolder() {
+        String home = getProjectHomeFolder();
+        if (home == null) {
+            return java.util.Optional.empty();
+        }
+        return GitRepoService.findSuperprojectWorkTree(new File(home)).map(File::getAbsolutePath);
+    }
+
     public List<Submodule> getSubmodules() {
         return submodules;
     }
 
     private void setSubmodules(List<Submodule> value) {
-        List<Submodule> old = submodules;
         submodules = value;
-        Context.fire(this, Context.PROP_SUBMODULES, old, value);
+        // Fire with a null old value: PropertyChangeSupport drops events whose old and new values
+        // are equal, so an empty -> empty refresh (e.g. switching from a superproject to a
+        // submodule that has none) would leave the UI showing the previous repo's submodules.
+        Context.fire(this, Context.PROP_SUBMODULES, null, value);
     }
 }

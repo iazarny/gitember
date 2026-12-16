@@ -252,6 +252,9 @@ public class MainFrame extends JFrame {
         menuBar.addCommitListener(e -> showCommitDialog());
         toolBar.addCommitListener(e -> showCommitDialog());
 
+        // Back from a submodule to its superproject
+        toolBar.addBackListener(e -> openSuperproject());
+
 
         // Create branch
         menuBar.addCreateBranchListener(e -> CreateBranchHandler.showAndExecuteFromCurrent(this));
@@ -953,6 +956,26 @@ public class MainFrame extends JFrame {
 
 
 
+    /**
+     * Shows or hides the toolbar's Back button depending on whether the active repository is
+     * a submodule. Called on every repository change.
+     */
+    public void updateSuperprojectNavigation() {
+        toolBar.setSuperproject(Context.isWorkspaceMode() ? null
+                : Context.getCurrentProject().flatMap(Project::getSuperprojectFolder).orElse(null));
+    }
+
+    /** Re-opens the superproject of the active submodule; does nothing for a top-level repo. */
+    public void openSuperproject() {
+        Context.getCurrentProject()
+                .flatMap(Project::getSuperprojectFolder)
+                .ifPresent(this::openProjectFolder);
+    }
+
+    private void openProjectFolder(String folder) {
+        new ReopenRepoHandler(this).accept(new Project(folder, new java.util.Date()));
+    }
+
     public void updateTitle() {
         String path = Context.getProjectFolder();
         ScmBranch branch = Context.getWorkingBranch();
@@ -1126,6 +1149,11 @@ public class MainFrame extends JFrame {
                     setActiveView(ActiveView.SUBMODULES);
                 }
                 case WORKTREE -> { /* handled via context menu */ }
+                case SUPERPROJECT -> {
+                    if (data.data() instanceof String folder) {
+                        openProjectFolder(folder);
+                    }
+                }
                 default -> {
                     contentPanel.setContent(null);
                 }

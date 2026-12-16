@@ -30,6 +30,7 @@ public class RepoPathChangedChangeListener implements PropertyChangeListener {
             } else {
                 mainFrame.showWelcomeView();
             }
+            mainFrame.updateSuperprojectNavigation();
             mainFrame.updateTitle();
         });
 

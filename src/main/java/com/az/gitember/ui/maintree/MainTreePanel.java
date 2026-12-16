@@ -4,6 +4,7 @@ import com.az.gitember.service.I18n;
 import com.az.gitember.data.*;
 import com.az.gitember.service.Context;
 import com.az.gitember.service.GitRepoService;
+import com.az.gitember.service.GitemberUtil;
 import com.az.gitember.ui.BranchContextMenuFactory;
 import com.az.gitember.ui.SyntaxStyleUtil;
 import com.az.gitember.ui.maintree.CellRenderer.NodeType;
@@ -44,6 +45,7 @@ public class MainTreePanel extends JPanel {
     DefaultMutableTreeNode pullRequestsNode;  // null when no PRs
     DefaultMutableTreeNode submodulesNode;    // null when no submodules
     DefaultMutableTreeNode worktreesNode;     // null when no linked worktrees
+    DefaultMutableTreeNode superprojectNode;  // "Back to <root>", only while a submodule is open
 
     /**
      * Linked (non-main) worktrees — kept in sync so branch labels can show the indicator.
@@ -138,6 +140,7 @@ public class MainTreePanel extends JPanel {
         pullRequestsNode = null;
         submodulesNode = null;
         worktreesNode = null;
+        superprojectNode = null;
 
         Workspace workspace = Context.getWorkspace();
         if (workspace != null) {
@@ -801,6 +804,32 @@ public class MainTreePanel extends JPanel {
 
         workingCopyNode.setUserObject(new TreeNodeData(label.toString(), NodeType.WORKING_COPY, Context.getCurrentProject()));
         treeModel.nodeChanged(workingCopyNode);
+    }
+
+    /**
+     * Shows a "Back to &lt;root&gt;" node at the top of the tree while the open repository is a
+     * submodule, and removes it otherwise. The node's data is the superproject's folder.
+     */
+    void updateSuperprojectNode(String superprojectFolder) {
+        if (superprojectFolder == null) {
+            if (superprojectNode != null) {
+                if (superprojectNode.getParent() == rootNode) {
+                    treeModel.removeNodeFromParent(superprojectNode);
+                }
+                superprojectNode = null;
+            }
+            return;
+        }
+        TreeNodeData data = new TreeNodeData(
+                I18n.t("mainTreePanel.backToSuperproject", GitemberUtil.getFolderName(superprojectFolder)),
+                NodeType.SUPERPROJECT, superprojectFolder);
+        if (superprojectNode != null && superprojectNode.getParent() == rootNode) {
+            superprojectNode.setUserObject(data);
+            treeModel.nodeChanged(superprojectNode);
+        } else {
+            superprojectNode = new DefaultMutableTreeNode(data);
+            treeModel.insertNodeInto(superprojectNode, rootNode, 0);
+        }
     }
 
     void updateSubmodulesNode(List<Submodule> subs) {

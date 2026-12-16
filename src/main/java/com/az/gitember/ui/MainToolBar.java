@@ -25,6 +25,9 @@ public class MainToolBar extends JToolBar {
     private final JButton pushBtn;
     private final JButton fetchBtn;
     private final JButton commitBtn;
+    /** Shown only while a submodule is open; returns to its superproject. */
+    private final JButton backBtn;
+    private final JSeparator backSeparator;
     private final JComboBox<Project> projectCombo;
     private final JLabel branchLabel;
 
@@ -75,6 +78,14 @@ public class MainToolBar extends JToolBar {
                 }
             }
         });
+
+        backBtn = Util.createButton(I18n.t("mainToolBar.back"), I18n.t("mainToolBar.back"), FontAwesomeSolid.ARROW_LEFT);
+        backBtn.setName("superprojectBackButton");
+        backBtn.setVisible(false);
+        add(backBtn);
+        backSeparator = new JToolBar.Separator();
+        backSeparator.setVisible(false);
+        add(backSeparator);
 
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         if (screenSize.width > 1496) {
@@ -130,6 +141,24 @@ public class MainToolBar extends JToolBar {
             pushBtn.setToolTipText(I18n.t("push"));
         }
     }
+
+    /**
+     * Shows the Back button for an open submodule, or hides it when {@code superprojectFolder}
+     * is null (a top-level repository, or no repository).
+     */
+    public void setSuperproject(String superprojectFolder) {
+        boolean visible = superprojectFolder != null;
+        backBtn.setVisible(visible);
+        backSeparator.setVisible(visible);
+        if (visible) {
+            backBtn.setToolTipText(I18n.t("mainToolBar.backToSuperproject",
+                    GitemberUtil.getFolderName(superprojectFolder), superprojectFolder));
+        }
+        revalidate();
+        repaint();
+    }
+
+    public void addBackListener(ActionListener l) { backBtn.addActionListener(l); }
 
     public void setBranchEnabled(boolean enabled) {
         createBranchBtn.setEnabled(enabled);
