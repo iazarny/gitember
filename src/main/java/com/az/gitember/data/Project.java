@@ -108,6 +108,10 @@ public class Project implements Serializable, Comparable<Project>  {
     private transient volatile List<PullRequest> pullRequests = Collections.emptyList();
     @JsonIgnore
     private transient volatile List<Submodule> submodules = Collections.emptyList();
+    private final transient java.util.concurrent.atomic.AtomicBoolean submodulesRefreshRunning =
+            new java.util.concurrent.atomic.AtomicBoolean();
+    private final transient java.util.concurrent.atomic.AtomicBoolean submodulesRefreshPending =
+            new java.util.concurrent.atomic.AtomicBoolean();
     @JsonIgnore
     private transient volatile boolean lfsRepo;
 
@@ -489,7 +493,13 @@ public class Project implements Serializable, Comparable<Project>  {
             projectWatcherThread.interrupt();
         }
         projectWatcher = new ProjectWatcher(projFolder, (kind, fileName) -> {
-            SwingUtilities.invokeLater(() -> this.updateStatus(null, true));
+            SwingUtilities.invokeLater(() -> {
+                this.updateStatus(null, true);
+                // A file edited inside a submodule changes that submodule's status too.
+                if (!submodules.isEmpty()) {
+                    updateSubmodules();
+                }
+            });
         });
         projectWatcherThread = new Thread(projectWatcher);
         projectWatcherThread.setDaemon(true);
@@ -613,14 +623,29 @@ public class Project implements Serializable, Comparable<Project>  {
 
     /** Refreshes the submodule list in a daemon thread; fires PROP_SUBMODULES on the EDT when done. */
     public void updateSubmodules() {
+        // Coalesce bursts (the file watcher fires per file): one scan runs at a time, and a
+        // request arriving meanwhile triggers exactly one more scan when it finishes.
+        submodulesRefreshPending.set(true);
+        if (!submodulesRefreshRunning.compareAndSet(false, true)) {
+            return;
+        }
         final GitRepoService svc = getGitRepoService();
         Thread t = new Thread(() -> {
             try {
-                List<Submodule> list = svc.getSubmodules();
-                SwingUtilities.invokeLater(() -> setSubmodules(list));
-            } catch (Exception e) {
-                log.log(Level.WARNING, "Failed to load submodules", e);
-                SwingUtilities.invokeLater(() -> setSubmodules(Collections.emptyList()));
+                while (submodulesRefreshPending.getAndSet(false)) {
+                    try {
+                        List<Submodule> list = svc.getSubmodules();
+                        SwingUtilities.invokeLater(() -> setSubmodules(list));
+                    } catch (Exception e) {
+                        log.log(Level.WARNING, "Failed to load submodules", e);
+                        SwingUtilities.invokeLater(() -> setSubmodules(Collections.emptyList()));
+                    }
+                }
+            } finally {
+                submodulesRefreshRunning.set(false);
+                if (submodulesRefreshPending.get()) {
+                    updateSubmodules();
+                }
             }
         });
         t.setDaemon(true);

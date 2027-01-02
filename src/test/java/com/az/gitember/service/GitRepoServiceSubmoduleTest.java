@@ -72,6 +72,33 @@ class GitRepoServiceSubmoduleTest {
     }
 
     @Test
+    void uncommittedChangesInsideSubmodule_areReportedAsDirty() throws Exception {
+        parentService.addSubmodule(childDir.toUri().toString(), "libs/child", null);
+        parentService.commitSubmoduleChange("libs/child", "add child",
+                "Test User", "test@example.com");
+        assertEquals(Submodule.Status.UP_TO_DATE, parentService.getSubmodules().get(0).getStatus());
+
+        // modified tracked file, HEAD still at the recorded commit
+        Files.writeString(parentDir.resolve("libs/child/child.txt"), "edited\n");
+        Submodule modified = parentService.getSubmodules().get(0);
+        assertEquals(Submodule.Status.DIRTY, modified.getStatus());
+        assertTrue(modified.isDirty());
+        assertEquals(modified.getIndexSha(), modified.getHeadSha());
+
+        // untracked file only
+        Files.writeString(parentDir.resolve("libs/child/child.txt"), "child\n");
+        assertEquals(Submodule.Status.UP_TO_DATE, parentService.getSubmodules().get(0).getStatus());
+        Files.writeString(parentDir.resolve("libs/child/new.txt"), "new\n");
+        assertEquals(Submodule.Status.DIRTY, parentService.getSubmodules().get(0).getStatus());
+
+        // new commit plus leftover untracked file: MODIFIED and still dirty
+        advanceSubmoduleHead(parentDir.resolve("libs/child"), "child.txt", "changed\n", "child second");
+        Submodule both = parentService.getSubmodules().get(0);
+        assertEquals(Submodule.Status.MODIFIED, both.getStatus());
+        assertTrue(both.isDirty());
+    }
+
+    @Test
     void commitSubmoduleChange_recordsNewGitlink() throws Exception {
         parentService.addSubmodule(childDir.toUri().toString(), "libs/child", null);
         parentService.commitSubmoduleChange("libs/child", "add child submodule",

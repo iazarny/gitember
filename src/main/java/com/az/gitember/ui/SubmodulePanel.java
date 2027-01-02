@@ -201,7 +201,7 @@ public class SubmodulePanel extends JPanel {
     }
 
     public static void showSubmoduleStatus(Component parent, Submodule selected) {
-        String text = I18n.t("pathNameUrlStatusIndex", selected.getPath(), selected.getName(), selected.getUrl(), selected.getStatus(), selected.getIndexSha(), selected.getHeadSha());
+        String text = I18n.t("pathNameUrlStatusIndex", selected.getPath(), selected.getName(), selected.getUrl(), statusLabel(selected), selected.getIndexSha(), selected.getHeadSha());
         JTextArea area = new JTextArea(text, 8, 56);
         area.setEditable(false);
         JOptionPane.showMessageDialog(parent, new JScrollPane(area),
@@ -284,7 +284,7 @@ public class SubmodulePanel extends JPanel {
             Submodule s = rows.get(row);
             return switch (col) {
                 case 0 -> s.getPath();
-                case 1 -> s.getStatus();
+                case 1 -> s;
                 case 2 -> s.getIndexSha();
                 case 3 -> s.getHeadSha();
                 case 4 -> s.getUrl();
@@ -301,27 +301,29 @@ public class SubmodulePanel extends JPanel {
                                                        boolean isSelected, boolean hasFocus,
                                                        int row, int column) {
             super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-            if (value instanceof Submodule.Status status && !isSelected) {
-                setForeground(switch (status) {
+            if (value instanceof Submodule sub && !isSelected) {
+                setForeground(switch (sub.getStatus()) {
                     case UP_TO_DATE    -> new Color(0, 140, 0);
-                    case MODIFIED      -> new Color(180, 100, 0);
+                    case MODIFIED, DIRTY -> new Color(180, 100, 0);
                     case UNINITIALIZED -> Color.GRAY;
                     case MISSING       -> Color.RED;
                 });
             } else if (!isSelected) {
                 setForeground(table.getForeground());
             }
-            setText(value instanceof Submodule.Status s ? statusLabel(s) : String.valueOf(value));
+            setText(value instanceof Submodule s ? statusLabel(s) : String.valueOf(value));
             return this;
         }
+    }
 
-        private String statusLabel(Submodule.Status s) {
-            return switch (s) {
-                case UP_TO_DATE    -> I18n.t("upToDate");
-                case MODIFIED      -> I18n.t("submodulePanel.modified");
-                case UNINITIALIZED -> I18n.t("uninitialized");
-                case MISSING       -> I18n.t("missing");
-            };
-        }
+    /** Localized status text; a submodule can be both at another commit and have uncommitted changes. */
+    static String statusLabel(Submodule s) {
+        return switch (s.getStatus()) {
+            case UP_TO_DATE    -> I18n.t("upToDate");
+            case MODIFIED      -> I18n.t(s.isDirty() ? "submodulePanel.modifiedDirty" : "submodulePanel.modified");
+            case DIRTY         -> I18n.t("submodulePanel.dirty");
+            case UNINITIALIZED -> I18n.t("uninitialized");
+            case MISSING       -> I18n.t("missing");
+        };
     }
 }

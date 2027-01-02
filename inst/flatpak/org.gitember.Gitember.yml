@@ -1,4 +1,5 @@
-# Flatpak manifest for Gitember.
+# Local Flatpak bundle of Gitember. The Flathub build is flathub/org.gitember.Gitember.yml
+# (from source, no AOT cache); see README.md.
 #
 # Wraps the jpackage app-image (Gitember/: native launcher + bundled jlink runtime + AOT cache)
 # built by ge-lin-installer.sh, so the Flatpak runs exactly the same bits as the .deb.
@@ -11,7 +12,7 @@
 
 app-id: org.gitember.Gitember
 runtime: org.freedesktop.Platform
-runtime-version: '24.08'
+runtime-version: '26.08'
 sdk: org.freedesktop.Sdk
 command: gitember
 
@@ -38,9 +39,9 @@ modules:
         path: ../../Gitember
         dest: gitember
       - type: file
-        path: org.gitember.Gitember.desktop
+        path: flathub/org.gitember.Gitember.desktop
       - type: file
-        path: org.gitember.Gitember.metainfo.xml
+        path: flathub/org.gitember.Gitember.metainfo.xml
       - type: file
         path: ../../src/main/resources/icon/gitember-512.png
       - type: file

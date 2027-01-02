@@ -81,7 +81,6 @@ public class App {
                         }
                     }
                 }
-
                 MainFrame frame = MainFrame.getInstance();
                 frame.init();
                 if (!AotTraining.isHidden()) {

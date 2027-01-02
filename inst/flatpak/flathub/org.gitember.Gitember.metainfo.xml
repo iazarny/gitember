@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.gitember.Gitember</id>
+  <name>Gitember</name>
+  <summary>Browse, commit and merge with Git</summary>
+  <developer id="org.gitember">
+    <name>Igor Azarny</name>
+  </developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <description>
+    <p>
+      Gitember is a Git client for everyday work: review what changed, stage and commit,
+      follow history and keep branches in order, all from one window.
+    </p>
+    <ul>
+      <li>Working copy view with staging, stash, and side-by-side text and image diff</li>
+      <li>Commit history graph with search, blame and reflog</li>
+      <li>Branches, tags, worktrees and submodules; merge, rebase and interactive rebase</li>
+      <li>Three-way merge tool for resolving conflicts</li>
+      <li>Workspaces: pull, push, commit and search across several repositories at once</li>
+      <li>Git LFS, signed commits, SSH and HTTPS remotes</li>
+      <li>Pull requests and Jira or Linear issues next to your commits</li>
+      <li>Shows the equivalent git command for each action</li>
+      <li>Optional commit message drafts and secret detection with a local Ollama model</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">org.gitember.Gitember.desktop</launchable>
+  <url type="homepage">https://gitember.org</url>
+  <url type="bugtracker">https://github.com/iazarny/gitember/issues</url>
+  <url type="help">https://gitember.org/doc/docs/ge-intro/index.html</url>
+  <url type="vcs-browser">https://github.com/iazarny/gitember</url>
+  <branding>
+    <color type="primary" scheme_preference="light">#ffe066</color>
+    <color type="primary" scheme_preference="dark">#1f2bb8</color>
+  </branding>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Commit history with the branch graph</caption>
+      <image>https://raw.githubusercontent.com/iazarny/gitember/0d37f67eaf479d4ff8b3cd2a9afde4636f0fa8af/site/assets/img/3/repo-view.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Side-by-side file comparison</caption>
+      <image>https://raw.githubusercontent.com/iazarny/gitember/0d37f67eaf479d4ff8b3cd2a9afde4636f0fa8af/site/assets/img/3/file-compare.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Three-way merge for resolving conflicts</caption>
+      <image>https://raw.githubusercontent.com/iazarny/gitember/0d37f67eaf479d4ff8b3cd2a9afde4636f0fa8af/site/assets/img/3/3waymerge.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Workspace dashboard for several repositories</caption>
+      <image>https://raw.githubusercontent.com/iazarny/gitember/0d37f67eaf479d4ff8b3cd2a9afde4636f0fa8af/site/assets/img/3/workspace-dashboard.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Search across commits and file contents</caption>
+      <image>https://raw.githubusercontent.com/iazarny/gitember/0d37f67eaf479d4ff8b3cd2a9afde4636f0fa8af/site/assets/img/3/search.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="3.7.1" date="2026-12-08">
+      <url type="details">https://github.com/iazarny/gitember/releases/tag/3.7.1</url>
+    </release>
+    <release version="3.7.0" date="2026-11-29"/>
+    <release version="3.6.0" date="2026-10-25"/>
+  </releases>
+</component>

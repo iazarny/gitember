@@ -2,7 +2,7 @@
 Type=Application
 Name=Gitember
 GenericName=Git Client
-Comment=Free, open-source Git GUI client
+Comment=Browse, commit and merge with Git
 Exec=gitember
 Icon=org.gitember.Gitember
 Terminal=false

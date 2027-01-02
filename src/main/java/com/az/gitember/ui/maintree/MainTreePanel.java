@@ -853,7 +853,9 @@ public class MainTreePanel extends JPanel {
             if (sub.getStatus() == Submodule.Status.UNINITIALIZED) {
                 label += " [uninit]";
             } else if (sub.getStatus() == Submodule.Status.MODIFIED) {
-                label += " [modified]";
+                label += sub.isDirty() ? " [modified, uncommitted]" : " [modified]";
+            } else if (sub.getStatus() == Submodule.Status.DIRTY) {
+                label += " [uncommitted]";
             } else if (sub.getStatus() == Submodule.Status.MISSING) {
                 label += " [missing]";
             }

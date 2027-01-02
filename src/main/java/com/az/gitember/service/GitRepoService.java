@@ -4628,6 +4628,7 @@ public class GitRepoService implements AutoCloseable {
 
                 Submodule.Status status;
                 String headSha = "";
+                boolean dirty = false;
 
                 Repository subRepo = walk.getRepository();
                 if (subRepo == null) {
@@ -4639,9 +4640,15 @@ public class GitRepoService implements AutoCloseable {
                             status = Submodule.Status.MISSING;
                         } else {
                             headSha = head.abbreviate(8).name();
-                            status = head.equals(walk.getObjectId())
-                                    ? Submodule.Status.UP_TO_DATE
-                                    : Submodule.Status.MODIFIED;
+                            // Like `git status` in the superproject: a submodule is not clean
+                            // just because its HEAD matches the gitlink -- its own working tree
+                            // may hold modified or untracked files.
+                            dirty = isWorkTreeDirty(subRepo);
+                            if (!head.equals(walk.getObjectId())) {
+                                status = Submodule.Status.MODIFIED;
+                            } else {
+                                status = dirty ? Submodule.Status.DIRTY : Submodule.Status.UP_TO_DATE;
+                            }
                         }
                     } finally {
                         subRepo.close();
@@ -4652,11 +4659,24 @@ public class GitRepoService implements AutoCloseable {
                         name != null ? name : path,
                         path,
                         url != null ? url : "",
-                        status, headSha, indexSha));
+                        status, headSha, indexSha, dirty));
             }
         }
         result.sort(Comparator.comparing(Submodule::getPath));
         return result;
+    }
+
+    /** True when {@code repo}'s working tree or index differs from its HEAD, or has untracked files. */
+    private static boolean isWorkTreeDirty(Repository repo) {
+        boolean dirty = false;
+        if (!repo.isBare()) {
+            try {
+                dirty = !Git.wrap(repo).status().call().isClean();
+            } catch (Exception e) {
+                log.log(Level.WARNING, "Cannot read working tree status of " + repo.getWorkTree(), e);
+            }
+        }
+        return dirty;
     }
 
     /**
@@ -4891,10 +4911,12 @@ public class GitRepoService implements AutoCloseable {
                 if (path.equals(walk.getPath())) {
                     ObjectId indexId = walk.getObjectId();
                     ObjectId headId = null;
+                    boolean dirty = false;
                     Repository subRepo = walk.getRepository();
                     if (subRepo != null) {
                         try {
                             headId = subRepo.resolve(Constants.HEAD);
+                            dirty = headId != null && isWorkTreeDirty(subRepo);
                         } finally {
                             subRepo.close();
                         }
@@ -4902,7 +4924,9 @@ public class GitRepoService implements AutoCloseable {
                     if (headId == null) {
                         sb.append(I18n.t("submoduleUninitialized", path)).append('\n');
                     } else if (indexId != null && indexId.equals(headId)) {
-                        sb.append(I18n.t("submoduleUpToDateAt", path, indexId.getName())).append('\n');
+                        if (!dirty) {
+                            sb.append(I18n.t("submoduleUpToDateAt", path, indexId.getName())).append('\n');
+                        }
                     } else {
                         String oldSha = indexId != null ? indexId.getName() : "0000000";
                         String newSha = headId.getName();
@@ -4915,6 +4939,9 @@ public class GitRepoService implements AutoCloseable {
                         sb.append("@@ -1 +1 @@\n");
                         sb.append("-Subproject commit ").append(oldSha).append('\n');
                         sb.append("+Subproject commit ").append(newSha).append('\n');
+                    }
+                    if (dirty) {
+                        sb.append(I18n.t("submoduleHasUncommittedChanges", path, headId.getName())).append('\n');
                     }
                 }
             }

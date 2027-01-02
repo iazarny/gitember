@@ -1,0 +1,94 @@
+# Flathub manifest for Gitember: built from source, offline.
+#
+# The app jar is compiled with Maven from the release tag; every Maven artifact the build needs
+# is listed in maven-sources.json (regenerate it with inst/flatpak/update-flathub.sh in the
+# Gitember repository whenever pom.xml changes). The Java runtime is a jlink image made from
+# the OpenJDK SDK extension. No AOT cache: its training run needs a display.
+
+app-id: org.gitember.Gitember
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.openjdk25
+command: gitember
+
+finish-args:
+  # Java AWT/Swing renders through X11 only (XWayland on Wayland sessions).
+  - --share=ipc
+  - --socket=x11
+  - --device=dri
+  # Clone / fetch / push, issue trackers, Ollama on localhost.
+  - --share=network
+  # Repositories can live anywhere in the user's files; also ~/.gitconfig, ~/.ssh, ~/.gnupg
+  # and the settings in ~/.gitember.
+  - --filesystem=home
+  - --socket=ssh-auth
+  # Credential storage through the Secret Service (GNOME Keyring / KWallet).
+  - --talk-name=org.freedesktop.secrets
+  - --env=_JAVA_AWT_WM_NONREPARENTING=1
+
+modules:
+  # Gitember is JGit based, but worktree add / list / remove run the git command line,
+  # which the Platform runtime does not have.
+  - name: git
+    buildsystem: simple
+    build-commands:
+      - make -j$FLATPAK_BUILDER_N_JOBS prefix=/app NO_TCLTK=1 NO_PERL=1 NO_PYTHON=1 NO_GETTEXT=1
+        NO_RUST=1 INSTALL_SYMLINKS=1 install
+    cleanup:
+      - /bin/git-cvsserver
+      - /bin/git-shell
+      - /bin/scalar
+      - /share/git-core/templates/hooks
+      - /share/bash-completion
+    sources:
+      - type: archive
+        url: https://www.kernel.org/pub/software/scm/git/git-2.56.1.tar.xz
+        sha256: f0b0bf89264b9bd2e1c640363e7529643989da76281600473c50745cd34a607f
+        x-checker-data:
+          type: anitya
+          project-id: 5350
+          stable-only: true
+          url-template: https://www.kernel.org/pub/software/scm/git/git-$version.tar.xz
+
+  - name: gitember
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/openjdk25/bin
+      env:
+        JAVA_HOME: /usr/lib/sdk/openjdk25/jvm/openjdk-25
+    build-commands:
+      # Thin jar in target/, its dependencies in target/lib (the jar's Class-Path is lib/...).
+      - mvn --batch-mode --offline -Dmaven.repo.local=m2 -Dmaven.test.skip=true
+        -Dspring-boot.repackage.skip=true package
+      - install -Dm644 target/gitember-*.jar /app/share/gitember/gitember.jar
+      - install -Dm644 -t /app/share/gitember/lib target/lib/*.jar
+      # Trimmed Java runtime, the way jpackage builds it for the .deb.
+      - jlink --output /app/jre --strip-debug --no-man-pages --no-header-files
+        --add-modules java.se,jdk.unsupported,jdk.crypto.cryptoki,jdk.localedata,jdk.charsets,jdk.zipfs,jdk.net,jdk.security.auth,jdk.security.jgss,jdk.naming.dns,jdk.management,jdk.accessibility,jdk.xml.dom,jdk.httpserver
+      - install -Dm755 gitember.sh /app/bin/gitember
+      - install -Dm644 org.gitember.Gitember.desktop /app/share/applications/org.gitember.Gitember.desktop
+      - install -Dm644 org.gitember.Gitember.metainfo.xml /app/share/metainfo/org.gitember.Gitember.metainfo.xml
+      - |
+        for s in 48 64 128 256 512; do
+          install -Dm644 src/main/resources/icon/gitember-$s.png \
+            /app/share/icons/hicolor/${s}x${s}/apps/org.gitember.Gitember.png
+        done
+    sources:
+      - type: git
+        url: https://github.com/iazarny/gitember.git
+        tag: 3.7.1
+        commit: 0d37f67eaf479d4ff8b3cd2a9afde4636f0fa8af
+      - maven-sources.json
+      - type: file
+        path: org.gitember.Gitember.desktop
+      - type: file
+        path: org.gitember.Gitember.metainfo.xml
+      - type: script
+        dest-filename: gitember.sh
+        commands:
+          # Same JVM options as the .deb / .msi launchers, without the AOT cache.
+          - exec /app/jre/bin/java -XX:+UseSerialGC -Xms16m -Xmx512m -XX:MinHeapFreeRatio=10
+            -XX:MaxHeapFreeRatio=20 -XX:TieredStopAtLevel=1 -Xss256k -XX:ReservedCodeCacheSize=32m
+            -XX:MaxMetaspaceSize=64m -jar /app/share/gitember/gitember.jar "$@"
